@@ -1,0 +1,3969 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>WordMaster</title>
+
+<!-- PWA: Native uygulama gibi davranması için -->
+<meta name="theme-color" content="#0f0e17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="WordMaster">
+
+<!-- iPhone / iPad için tam ekran -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WordMaster">
+<meta name="format-detection" content="telephone=no">
+
+<!-- Uygulama ikonu (W harfli gradient kutu) -->
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%25" y1="0%25" x2="100%25" y2="100%25"><stop offset="0%25" stop-color="%23ff8906"/><stop offset="100%25" stop-color="%23e53170"/></linearGradient></defs><rect width="512" height="512" rx="100" fill="url(%23g)"/><text x="50%25" y="54%25" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="800" font-size="320" fill="%230f0e17">W</text></svg>'>
+<link rel="apple-touch-icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%25" y1="0%25" x2="100%25" y2="100%25"><stop offset="0%25" stop-color="%23ff8906"/><stop offset="100%25" stop-color="%23e53170"/></linearGradient></defs><rect width="512" height="512" fill="url(%23g)"/><text x="50%25" y="54%25" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="800" font-size="320" fill="%230f0e17">W</text></svg>'>
+
+<!-- PWA Manifest (Android için "Uygulama olarak yükle" özelliğini açar) -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"WordMaster","short_name":"WordMaster","description":"B2/C1 Kelime Öğrenme","start_url":"./","scope":"./","display":"standalone","display_override":["window-controls-overlay","standalone"],"orientation":"any","background_color":"%230f0e17","theme_color":"%230f0e17","icons":[{"src":"data:image/svg%2Bxml,<svg xmlns=%5C"http://www.w3.org/2000/svg%5C" viewBox=%5C"0 0 512 512%5C"><defs><linearGradient id=%5C"g%5C" x1=%5C"0%25%5C" y1=%5C"0%25%5C" x2=%5C"100%25%5C" y2=%5C"100%25%5C"><stop offset=%5C"0%25%5C" stop-color=%5C"%23ff8906%5C"/><stop offset=%5C"100%25%5C" stop-color=%5C"%23e53170%5C"/></linearGradient></defs><rect width=%5C"512%5C" height=%5C"512%5C" rx=%5C"100%5C" fill=%5C"url(%23g)%5C"/><text x=%5C"50%25%5C" y=%5C"54%25%5C" text-anchor=%5C"middle%5C" dominant-baseline=%5C"central%5C" font-family=%5C"Georgia,serif%5C" font-weight=%5C"800%5C" font-size=%5C"320%5C" fill=%5C"%230f0e17%5C">W</text></svg>","sizes":"any","type":"image/svg+xml","purpose":"any"}]}'>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #040d1a;
+  --bg-soft: #071628;
+  --bg-card: #0a2040;
+  --ink: #e8f4fd;
+  --ink-soft: #7eb8d4;
+  --accent: #00c8ff;
+  --accent-soft: #0099cc;
+  --success: #00e5a0;
+  --pink: #00b4d8;
+  --purple: #48cae4;
+  --border: rgba(0, 200, 255, 0.12);
+  --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent; /* Tıklayınca mavi flash olmasın - native app hissi */
+  -webkit-touch-callout: none; /* iPhone'da uzun basınca menü çıkmasın */
+}
+
+/* Sadece okunabilir/tıklanabilir alanlar dışında metin seçimini kapat */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable="true"], .selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html, body {
+  /* Pull-to-refresh ve overscroll bounce'u kapat (gerçek uygulamalardaki gibi) */
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: 'Fraunces', Georgia, serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  /* iPhone status bar / Android navigation bar için safe-area */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Standalone modda (ana ekrandan açıldığında) ekstra ayarlamalar */
+@media all and (display-mode: standalone) {
+  body { background: var(--bg); }
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(0, 200, 255, 0.10), transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(72, 202, 228, 0.10), transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(0, 180, 216, 0.06), transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #00c8ff 0%, #0077b6 100%);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #040d1a;
+  transform: rotate(-5deg);
+}
+
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-card);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.streak-badge .fire { font-size: 16px; }
+
+/* Mode tabs */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  background: var(--bg-soft);
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  flex: 1;
+  min-width: 100px;
+  padding: 12px 18px;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--ink); }
+
+.tab.active {
+  background: var(--bg-card);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* Settings bar */
+.settings-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.level-toggle {
+  display: flex;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+}
+
+.level-btn {
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+
+.level-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.info-pill {
+  padding: 8px 14px;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.info-pill strong { color: var(--ink); font-weight: 600; }
+
+/* Content area */
+.content { min-height: 500px; }
+
+/* === FLASHCARD MODE === */
+.flashcard-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 0;
+}
+
+.progress-info {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.progress-info span strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.flashcard {
+  width: 100%;
+  max-width: 540px;
+  height: 320px;
+  perspective: 1500px;
+  cursor: pointer;
+  transition: height 0.4s ease;
+}
+
+.flashcard.flipped {
+  height: auto;
+  min-height: 320px;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.flashcard.flipped .flashcard-back {
+  position: relative;
+  height: auto;
+  min-height: 320px;
+  justify-content: flex-start;
+  padding-top: 32px;
+}
+
+.flashcard-front {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-soft) 100%);
+}
+
+.flashcard-back {
+  background: linear-gradient(135deg, #0a2a4a 0%, #071628 100%);
+  transform: rotateY(180deg);
+}
+
+.card-direction {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.card-word {
+  font-family: 'Fraunces', serif;
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  font-style: italic;
+}
+
+.card-tap-hint {
+  position: absolute;
+  bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.1em;
+}
+
+.flashcard-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-easy {
+  background: #00e5a0;
+  color: #040d1a;
+}
+
+.btn-medium {
+  background: #00c8ff;
+  color: #040d1a;
+}
+
+.btn-hard {
+  background: #0077b6;
+  color: #e8f4fd;
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-soft);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00c8ff, #0077b6);
+  color: #040d1a;
+}
+
+.direction-toggle {
+  display: flex;
+  background: var(--bg-soft);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.direction-toggle button {
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.direction-toggle button.active {
+  background: #0077b6;
+  color: var(--ink);
+}
+
+/* === MATCHING GAME === */
+.matching-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .matching-board {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}
+
+.match-card {
+  aspect-ratio: 3 / 4;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.match-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+
+.match-card.flipped .match-card-inner,
+.match-card.matched .match-card-inner {
+  transform: rotateY(180deg);
+}
+
+.match-card-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  font-size: clamp(11px, 2.2vw, 15px);
+  line-height: 1.2;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+.match-card-back {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-soft));
+  font-family: 'Fraunces', serif;
+  font-size: 28px !important;
+  color: #00c8ff;
+}
+
+.match-card-front {
+  background: var(--bg-card);
+  color: var(--ink);
+  transform: rotateY(180deg);
+}
+
+.match-card.matched .match-card-front {
+  background: linear-gradient(135deg, rgba(0, 229, 160, 0.2), rgba(0, 229, 160, 0.1));
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.match-card.wrong .match-card-front {
+  background: linear-gradient(135deg, rgba(0, 119, 182, 0.3), rgba(0, 119, 182, 0.1));
+  border-color: #0077b6;
+}
+
+.match-card-front.is-en { font-family: 'JetBrains Mono', monospace; }
+
+.matching-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.matching-info strong { color: var(--ink); font-size: 15px; }
+
+/* === STATS PAGE === */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--accent);
+}
+
+.stat-card.success::before { background: var(--success); }
+.stat-card.pink::before { background: var(--pink); }
+.stat-card.purple::before { background: var(--purple); }
+
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.stat-detail {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+
+.stats-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.stats-section h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00c8ff, #48cae4);
+  border-radius: 999px;
+  transition: width 0.5s;
+}
+
+.word-list {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.word-list::-webkit-scrollbar { width: 6px; }
+.word-list::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 999px; }
+.word-list::-webkit-scrollbar-thumb { background: var(--bg-card); border-radius: 999px; }
+
+.word-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.word-row .en {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.word-row .tr {
+  color: var(--ink-soft);
+  font-style: italic;
+  font-size: 13px;
+  text-align: right;
+  margin-left: 12px;
+}
+
+.word-row .score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+.score-good { background: rgba(44, 182, 125, 0.2); color: var(--success); }
+.score-mid { background: rgba(255, 137, 6, 0.2); color: var(--accent); }
+.score-bad { background: rgba(229, 49, 112, 0.2); color: var(--pink); }
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg-card);
+  color: var(--ink);
+  padding: 14px 24px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.success { border-color: var(--success); }
+.toast.error { border-color: var(--pink); }
+
+/* Onboarding */
+.welcome {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.welcome h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #00c8ff, #48cae4, #0077b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.welcome p {
+  font-size: 17px;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .welcome h1 { font-size: 40px; }
+  .card-word { font-size: 36px; }
+  .flashcard { height: 280px; }
+  .flashcard-face { padding: 24px; }
+  .stat-value { font-size: 34px; }
+  .header { flex-direction: column; gap: 12px; align-items: flex-start; }
+}
+
+.danger-zone {
+  margin-top: 32px;
+  padding: 20px;
+  background: rgba(0, 119, 182, 0.05);
+  border: 1px dashed rgba(0, 119, 182, 0.3);
+  border-radius: 12px;
+}
+
+/* === AI VISUAL PANEL === */
+.ai-visual-panel {
+  width: 100%;
+  max-width: 540px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  animation: fadeSlideUp 0.4s ease;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ai-visual-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00c8ff, #48cae4);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.ai-visual-img {
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  background: var(--bg-soft);
+}
+
+.ai-visual-img svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+}
+
+.ai-visual-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+  color: var(--ink-soft);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.ai-loading-bar {
+  width: 120px;
+  height: 3px;
+  background: var(--bg-card);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ai-loading-fill {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, #00c8ff, #48cae4);
+  border-radius: 999px;
+  animation: loadSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes loadSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+.ai-sentence {
+  padding: 12px 16px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--border);
+}
+
+.ai-sentence em {
+  color: #00c8ff;
+  font-style: italic;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.danger-zone p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+.btn-danger {
+  background: transparent;
+  color: #0077b6;
+  border: 1px solid #0077b6;
+}
+
+.btn-danger:hover { background: rgba(0, 119, 182, 0.1); }
+
+.match-victory {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.match-victory h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 48px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #00c8ff, #00e5a0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.match-victory p {
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+
+/* === Install Banner (Ana ekrana ekleme rehberi) ===
+   Sadece tarayıcıda açıldığında görünür. Uygulama olarak açıldığında otomatik gizlenir. */
+.install-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 23, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+}
+.install-overlay.show { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.install-card {
+  background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-soft) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.install-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--pink) 100%);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--bg);
+  font-family: 'Fraunces', serif;
+}
+
+.install-card h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 24px;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+
+.install-card .sub {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin-bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.install-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.install-tab {
+  flex: 1;
+  padding: 10px;
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+}
+.install-tab.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.install-steps {
+  display: none;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.install-steps.active { display: block; }
+.install-steps ol {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+}
+.install-steps li {
+  counter-increment: step;
+  padding-left: 36px;
+  position: relative;
+  margin-bottom: 12px;
+}
+.install-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+}
+.install-steps strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.install-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.install-btn {
+  flex: 1;
+  padding: 12px;
+  background: #00c8ff;
+  color: #040d1a;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.install-btn.secondary {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- Install Rehberi: Sadece tarayıcıda açıldığında görünür -->
+<div class="install-overlay" id="install-overlay">
+  <div class="install-card">
+    <div class="install-icon">W</div>
+    <h2>Uygulama Olarak Aç</h2>
+    <p class="sub">Tarayıcı çubuğu olmadan, tam ekran kullan</p>
+
+    <div class="install-tabs">
+      <button class="install-tab active" data-os="ios">iPhone</button>
+      <button class="install-tab" data-os="android">Android</button>
+    </div>
+
+    <div class="install-steps active" data-steps="ios">
+      <ol>
+        <li>Bu sayfayı <strong>Safari</strong>'de açtığından emin ol</li>
+        <li>Alt çubuktaki <strong>Paylaş</strong> butonuna (📤) bas</li>
+        <li>Aşağı kaydırıp <strong>"Ana Ekrana Ekle"</strong>'ye dokun</li>
+        <li>Sağ üstten <strong>"Ekle"</strong>'ye bas</li>
+      </ol>
+    </div>
+
+    <div class="install-steps" data-steps="android">
+      <ol>
+        <li>Bu sayfayı <strong>Chrome</strong>'da açtığından emin ol</li>
+        <li>Sağ üstteki <strong>üç nokta menüsüne</strong> (⋮) bas</li>
+        <li><strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong>'ye dokun</li>
+        <li><strong>"Yükle"</strong>'ye bas</li>
+      </ol>
+    </div>
+
+    <div class="install-actions">
+      <button class="install-btn secondary" id="install-skip">Daha Sonra</button>
+      <button class="install-btn" id="install-got-it">Anladım</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-mark">W</div>
+      <div>WordMaster</div>
+    </div>
+    <div class="streak-badge">
+      <span class="fire">🔥</span>
+      <span id="streak-count">0 günlük seri</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-mode="flashcard">📇 Flashcard Quiz</button>
+    <button class="tab" data-mode="matching">🎯 Eşleştirme Oyunu</button>
+    <button class="tab" data-mode="stats">📊 İstatistikler</button>
+  </div>
+
+  <!-- Settings -->
+  <div class="settings-bar">
+    <div class="level-toggle">
+      <button class="level-btn active" data-level="B2">B2</button>
+      <button class="level-btn" data-level="C1">C1</button>
+      <button class="level-btn" data-level="ALL">B2+C1</button>
+    </div>
+    <div class="info-pill">📚 <strong id="word-count">0</strong> kelime</div>
+    <div class="info-pill">✅ <strong id="learned-count">0</strong> öğrenilen</div>
+    <div class="info-pill">🎯 <strong id="today-count">0</strong> bugün</div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Kelime veritabanı - B2 ve C1 seviyeleri
+// Format: [İngilizce, Türkçe, tür]
+const WORDS = {
+  B2: [
+    ["absorb", "emmek, soğurmak", "v"],
+    ["abstract", "soyut", "adj"],
+    ["accent", "aksan, vurgu", "n"],
+    ["accidentally", "kazara, yanlışlıkla", "adv"],
+    ["accommodate", "barındırmak, uyum sağlamak", "v"],
+    ["accomplish", "başarmak, tamamlamak", "v"],
+    ["accountant", "muhasebeci", "n"],
+    ["accuracy", "doğruluk, kesinlik", "n"],
+    ["accurately", "doğru bir şekilde", "adv"],
+    ["acid", "asit", "n"],
+    ["activate", "etkinleştirmek", "v"],
+    ["addiction", "bağımlılık", "n"],
+    ["additionally", "ayrıca, ek olarak", "adv"],
+    ["adequate", "yeterli", "adj"],
+    ["adequately", "yeterince", "adv"],
+    ["adjust", "ayarlamak, uyum sağlamak", "v"],
+    ["affordable", "uygun fiyatlı", "adj"],
+    ["agriculture", "tarım", "n"],
+    ["AIDS", "AIDS hastalığı", "n"],
+    ["alien", "uzaylı, yabancı", "n"],
+    ["alongside", "yanı sıra, beraber", "prep"],
+    ["altogether", "tamamen, toplam olarak", "adv"],
+    ["ambulance", "ambulans", "n"],
+    ["amusing", "eğlenceli, komik", "adj"],
+    ["analyst", "analist", "n"],
+    ["ancestor", "ata, cet", "n"],
+    ["animation", "animasyon", "n"],
+    ["annually", "yıllık olarak", "adv"],
+    ["anticipate", "beklemek, öngörmek", "v"],
+    ["anxiety", "kaygı, endişe", "n"],
+    ["apology", "özür", "n"],
+    ["applicant", "başvuran kişi", "n"],
+    ["appropriately", "uygun şekilde", "adv"],
+    ["arrow", "ok", "n"],
+    ["artwork", "sanat eseri", "n"],
+    ["aside", "bir kenara", "adv"],
+    ["asset", "varlık, değer", "n"],
+    ["assign", "atamak, görevlendirmek", "v"],
+    ["assistance", "yardım", "n"],
+    ["assumption", "varsayım", "n"],
+    ["assure", "temin etmek, güvence vermek", "v"],
+    ["astonishing", "şaşırtıcı, hayret verici", "adj"],
+    ["attachment", "ek, bağlılık", "n"],
+    ["auction", "açık artırma", "n"],
+    ["audio", "sesli, işitsel", "adj"],
+    ["automatic", "otomatik", "adj"],
+    ["automatically", "otomatik olarak", "adv"],
+    ["awareness", "farkındalık", "n"],
+    ["awkward", "garip, beceriksiz", "adj"],
+    ["badge", "rozet", "n"],
+    ["balanced", "dengeli", "adj"],
+    ["ballet", "bale", "n"],
+    ["balloon", "balon", "n"],
+    ["barely", "ancak, zar zor", "adv"],
+    ["bargain", "pazarlık, kelepir", "n"],
+    ["basement", "bodrum", "n"],
+    ["basket", "sepet", "n"],
+    ["bat", "yarasa, sopa", "n"],
+    ["beneficial", "yararlı", "adj"],
+    ["beside", "yanında", "prep"],
+    ["besides", "ayrıca, üstelik", "prep"],
+    ["bias", "ön yargı", "n"],
+    ["bid", "teklif", "n"],
+    ["biological", "biyolojik", "adj"],
+    ["blanket", "battaniye", "n"],
+    ["blow", "darbe, üfleme", "n"],
+    ["bold", "cesur, kalın", "adj"],
+    ["bombing", "bombalama", "n"],
+    ["booking", "rezervasyon", "n"],
+    ["boost", "artırmak, desteklemek", "v"],
+    ["bound", "zorunlu, bağlı", "adj"],
+    ["brick", "tuğla", "n"],
+    ["briefly", "kısaca", "adv"],
+    ["broadcaster", "yayıncı", "n"],
+    ["broadly", "genel olarak", "adv"],
+    ["bug", "böcek, hata", "n"],
+    ["cabin", "kulübe, kamara", "n"],
+    ["canal", "kanal", "n"],
+    ["candle", "mum", "n"],
+    ["carbon", "karbon", "n"],
+    ["casual", "gündelik, rahat", "adj"],
+    ["cave", "mağara", "n"],
+    ["certainty", "kesinlik", "n"],
+    ["certificate", "sertifika, belge", "n"],
+    ["challenging", "zorlayıcı", "adj"],
+    ["championship", "şampiyona", "n"],
+    ["charming", "çekici, cazibeli", "adj"],
+    ["chase", "kovalamak, takip etmek", "v"],
+    ["cheek", "yanak", "n"],
+    ["cheer", "tezahürat etmek, neşelendirmek", "v"],
+    ["choir", "koro", "n"],
+    ["chop", "doğramak, kesmek", "v"],
+    ["circuit", "devre", "n"],
+    ["civilization", "medeniyet", "n"],
+    ["clarify", "açıklığa kavuşturmak", "v"],
+    ["classify", "sınıflandırmak", "v"],
+    ["clerk", "memur, tezgâhtar", "n"],
+    ["cliff", "uçurum", "n"],
+    ["clinic", "klinik", "n"],
+    ["clip", "klip, kesit", "n"],
+    ["coincidence", "tesadüf", "n"],
+    ["collector", "koleksiyoncu", "n"],
+    ["colony", "koloni, sömürge", "n"],
+    ["colourful", "renkli", "adj"],
+    ["comic", "komik, çizgi roman", "adj"],
+    ["commander", "komutan", "n"],
+    ["comparative", "karşılaştırmalı", "adj"],
+    ["completion", "tamamlanma", "n"],
+    ["compose", "bestelemek, oluşturmak", "v"],
+    ["composer", "besteci", "n"],
+    ["compound", "bileşik", "n"],
+    ["comprehensive", "kapsamlı", "adj"],
+    ["comprise", "kapsamak, içermek", "v"],
+    ["compulsory", "zorunlu", "adj"],
+    ["concrete", "somut, beton", "adj"],
+    ["confess", "itiraf etmek", "v"],
+    ["confusion", "kafa karışıklığı", "n"],
+    ["consequently", "sonuç olarak", "adv"],
+    ["conservation", "koruma", "n"],
+    ["considerable", "önemli, hatırı sayılır", "adj"],
+    ["considerably", "önemli ölçüde", "adv"],
+    ["consistently", "tutarlı bir şekilde", "adv"],
+    ["conspiracy", "komplo", "n"],
+    ["consult", "danışmak", "v"],
+    ["consultant", "danışman", "n"],
+    ["consumption", "tüketim", "n"],
+    ["controversial", "tartışmalı", "adj"],
+    ["controversy", "tartışma, anlaşmazlık", "n"],
+    ["convenience", "kolaylık, rahatlık", "n"],
+    ["convention", "gelenek, kongre", "n"],
+    ["conventional", "geleneksel", "adj"],
+    ["convey", "iletmek, taşımak", "v"],
+    ["convincing", "ikna edici", "adj"],
+    ["cope", "başa çıkmak", "v"],
+    ["corporation", "şirket, kurum", "n"],
+    ["corridor", "koridor", "n"],
+    ["counter", "tezgâh", "n"],
+    ["coverage", "kapsam", "n"],
+    ["crack", "çatlamak, çatlak", "v"],
+    ["craft", "el sanatı, zanaat", "n"],
+    ["creativity", "yaratıcılık", "n"],
+    ["critically", "eleştirel olarak, ciddi şekilde", "adv"],
+    ["cruise", "gemi yolculuğu", "n"],
+    ["cue", "ipucu, işaret", "n"],
+    ["curious", "meraklı", "adj"],
+    ["curriculum", "müfredat", "n"],
+    ["cute", "sevimli", "adj"],
+    ["dairy", "süt ürünleri", "n"],
+    ["dare", "cesaret etmek", "v"],
+    ["darkness", "karanlık", "n"],
+    ["database", "veritabanı", "n"],
+    ["deadline", "son teslim tarihi", "n"],
+    ["deadly", "ölümcül", "adj"],
+    ["dealer", "satıcı, bayi", "n"],
+    ["deck", "güverte, deste", "n"],
+    ["defender", "savunucu", "n"],
+    ["delete", "silmek", "v"],
+    ["democracy", "demokrasi", "n"],
+    ["democratic", "demokratik", "adj"],
+    ["demonstration", "gösteri", "n"],
+    ["depart", "ayrılmak, kalkmak", "v"],
+    ["dependent", "bağımlı", "adj"],
+    ["deposit", "depozito, yatırmak", "n"],
+    ["depression", "depresyon", "n"],
+    ["derive", "türemek, çıkarmak", "v"],
+    ["desperately", "umutsuzca", "adv"],
+    ["destruction", "yıkım", "n"],
+    ["determination", "kararlılık", "n"],
+    ["devote", "adamak", "v"],
+    ["differ", "farklılaşmak", "v"],
+    ["disability", "engellilik", "n"],
+    ["disabled", "engelli", "adj"],
+    ["disagreement", "anlaşmazlık", "n"],
+    ["disappoint", "hayal kırıklığına uğratmak", "v"],
+    ["disappointment", "hayal kırıklığı", "n"],
+    ["discourage", "cesaretini kırmak", "v"],
+    ["disorder", "düzensizlik, hastalık", "n"],
+    ["distant", "uzak", "adj"],
+    ["distinct", "belirgin, farklı", "adj"],
+    ["distinguish", "ayırt etmek", "v"],
+    ["distract", "dikkatini dağıtmak", "v"],
+    ["disturb", "rahatsız etmek", "v"],
+    ["dive", "dalmak", "v"],
+    ["diverse", "çeşitli", "adj"],
+    ["diversity", "çeşitlilik", "n"],
+    ["divorce", "boşanma", "n"],
+    ["dominant", "baskın", "adj"],
+    ["donation", "bağış", "n"],
+    ["dot", "nokta", "n"],
+    ["downtown", "şehir merkezi", "n"],
+    ["dramatically", "çarpıcı şekilde", "adv"],
+    ["drought", "kuraklık", "n"],
+    ["dull", "sıkıcı, donuk", "adj"],
+    ["dump", "atmak, dökmek", "v"],
+    ["duration", "süre", "n"],
+    ["dynamic", "dinamik", "adj"],
+    ["economics", "ekonomi (bilim)", "n"],
+    ["economist", "ekonomist", "n"],
+    ["editorial", "başyazı, editörlük", "adj"],
+    ["efficiently", "verimli bir şekilde", "adv"],
+    ["elbow", "dirsek", "n"],
+    ["electronics", "elektronik", "n"],
+    ["elegant", "zarif", "adj"],
+    ["elementary", "temel, ilkokul", "adj"],
+    ["eliminate", "elemek, ortadan kaldırmak", "v"],
+    ["embrace", "kucaklamak, benimsemek", "v"],
+    ["emission", "emisyon, salım", "n"],
+    ["emotionally", "duygusal olarak", "adv"],
+    ["empire", "imparatorluk", "n"],
+    ["enjoyable", "zevkli, hoş", "adj"],
+    ["entertaining", "eğlendirici", "adj"],
+    ["entrepreneur", "girişimci", "n"],
+    ["envelope", "zarf", "n"],
+    ["equip", "donatmak", "v"],
+    ["equivalent", "eşdeğer", "n"],
+    ["era", "dönem, çağ", "n"],
+    ["erupt", "patlamak, püskürmek", "v"],
+    ["essentially", "esasen, temelde", "adv"],
+    ["ethic", "etik, ahlak", "n"],
+    ["ethnic", "etnik", "adj"],
+    ["evaluation", "değerlendirme", "n"],
+    ["evident", "belirgin, açık", "adj"],
+    ["evolution", "evrim", "n"],
+    ["evolve", "evrilmek, gelişmek", "v"],
+    ["exceed", "aşmak", "v"],
+    ["exception", "istisna", "n"],
+    ["excessive", "aşırı", "adj"],
+    ["exclude", "hariç tutmak", "v"],
+    ["exhibit", "sergilemek", "v"],
+    ["exit", "çıkış", "n"],
+    ["exotic", "egzotik", "adj"],
+    ["expansion", "genişleme", "n"],
+    ["expertise", "uzmanlık", "n"],
+    ["exploit", "sömürmek, kullanmak", "v"],
+    ["exposure", "maruz kalma", "n"],
+    ["extension", "uzatma, ek", "n"],
+    ["extensive", "geniş kapsamlı", "adj"],
+    ["extensively", "kapsamlı şekilde", "adv"],
+    ["extract", "özüt, alıntı", "n"],
+    ["fabric", "kumaş", "n"],
+    ["fabulous", "harika, muhteşem", "adj"],
+    ["failed", "başarısız", "adj"],
+    ["fake", "sahte", "adj"],
+    ["fame", "şöhret", "n"],
+    ["fantasy", "fantezi, hayal", "n"],
+    ["fare", "yol ücreti", "n"],
+    ["federal", "federal", "adj"],
+    ["fever", "ateş, humma", "n"],
+    ["firefighter", "itfaiyeci", "n"],
+    ["firework", "havai fişek", "n"],
+    ["firm", "sıkı, sağlam", "adj"],
+    ["firmly", "sıkıca, kararlı şekilde", "adv"],
+    ["flavour", "tat, lezzet", "n"],
+    ["fond", "düşkün", "adj"],
+    ["fool", "aptal", "n"],
+    ["forbid", "yasaklamak", "v"],
+    ["forecast", "tahmin", "n"],
+    ["format", "biçim, format", "n"],
+    ["formation", "oluşum, biçimlenme", "n"],
+    ["formerly", "eskiden, önceden", "adv"],
+    ["fortunate", "şanslı", "adj"],
+    ["forum", "forum", "n"],
+    ["fossil", "fosil", "n"],
+    ["foundation", "temel, vakıf", "n"],
+    ["founder", "kurucu", "n"],
+    ["fraction", "kesir, parça", "n"],
+    ["fragment", "parça, kırıntı", "n"],
+    ["framework", "çerçeve, iskelet", "n"],
+    ["fraud", "dolandırıcılık", "n"],
+    ["freely", "özgürce", "adv"],
+    ["frequent", "sık, sıkça olan", "adj"],
+    ["fulfil", "yerine getirmek", "v"],
+    ["full-time", "tam zamanlı", "adj"],
+    ["fundamentally", "temel olarak", "adv"],
+    ["furious", "çok öfkeli", "adj"],
+    ["gaming", "oyun (oynama)", "n"],
+    ["gay", "eşcinsel", "adj"],
+    ["gender", "cinsiyet", "n"],
+    ["gene", "gen", "n"],
+    ["genetic", "genetik", "adj"],
+    ["genius", "dahi", "n"],
+    ["genuine", "gerçek, samimi", "adj"],
+    ["genuinely", "gerçekten, samimi şekilde", "adv"],
+    ["gesture", "jest", "n"],
+    ["gig", "konser, iş", "n"],
+    ["globalization", "küreselleşme", "n"],
+    ["globe", "küre, dünya", "n"],
+    ["golden", "altın renkli, altın", "adj"],
+    ["goodness", "iyilik", "n"],
+    ["gorgeous", "muhteşem, göz alıcı", "adj"],
+    ["governor", "vali", "n"],
+    ["graphic", "grafik, görsel", "adj"],
+    ["graphics", "grafikler", "n"],
+    ["greatly", "büyük ölçüde", "adv"],
+    ["greenhouse", "sera", "n"],
+    ["grocery", "bakkal, market", "n"],
+    ["guideline", "yönerge, kılavuz", "n"],
+    ["habitat", "doğal ortam, yaşam alanı", "n"],
+    ["harbour", "liman", "n"],
+    ["headquarters", "merkez, karargâh", "n"],
+    ["heal", "iyileşmek, iyileştirmek", "v"],
+    ["healthcare", "sağlık hizmetleri", "n"],
+    ["helmet", "kask", "n"],
+    ["hence", "bu yüzden", "adv"],
+    ["herb", "şifalı bitki, ot", "n"],
+    ["hidden", "gizli, saklı", "adj"],
+    ["highway", "anayol, otoyol", "n"],
+    ["hilarious", "çok komik", "adj"],
+    ["hip", "kalça", "n"],
+    ["historian", "tarihçi", "n"],
+    ["homeless", "evsiz", "adj"],
+    ["honesty", "dürüstlük", "n"],
+    ["hook", "kanca", "n"],
+    ["hopefully", "umarım", "adv"],
+    ["hunger", "açlık", "n"],
+    ["hypothesis", "hipotez", "n"],
+    ["icon", "ikon, simge", "n"],
+    ["ID", "kimlik", "n"],
+    ["identical", "aynı, özdeş", "adj"],
+    ["illusion", "yanılsama", "n"],
+    ["immigration", "göç (içeri)", "n"],
+    ["immune", "bağışık", "adj"],
+    ["implement", "uygulamak", "v"],
+    ["implication", "ima, sonuç", "n"],
+    ["incentive", "teşvik", "n"],
+    ["incorporate", "dahil etmek, birleştirmek", "v"],
+    ["incorrect", "yanlış", "adj"],
+    ["independence", "bağımsızlık", "n"],
+    ["index", "indeks, dizin", "n"],
+    ["indication", "belirti, gösterge", "n"],
+    ["inevitable", "kaçınılmaz", "adj"],
+    ["inevitably", "kaçınılmaz şekilde", "adv"],
+    ["infer", "çıkarsamak", "v"],
+    ["inflation", "enflasyon", "n"],
+    ["info", "bilgi", "n"],
+    ["infrastructure", "altyapı", "n"],
+    ["inhabitant", "sakin, oturan", "n"],
+    ["inherit", "miras almak", "v"],
+    ["ink", "mürekkep", "n"],
+    ["innovation", "yenilik", "n"],
+    ["innovative", "yenilikçi", "adj"],
+    ["input", "girdi, girilen veri", "n"],
+    ["insert", "eklemek, sokmak", "v"],
+    ["inspector", "müfettiş", "n"],
+    ["installation", "kurulum, montaj", "n"],
+    ["instant", "anlık, hemen", "adj"],
+    ["instantly", "anında", "adv"],
+    ["integrate", "entegre etmek", "v"],
+    ["intellectual", "entelektüel", "adj"],
+    ["interact", "etkileşmek", "v"],
+    ["interaction", "etkileşim", "n"],
+    ["interpretation", "yorum, tercüme", "n"],
+    ["interval", "ara, aralık", "n"],
+    ["invade", "istila etmek", "v"],
+    ["invasion", "istila", "n"],
+    ["investor", "yatırımcı", "n"],
+    ["isolate", "izole etmek", "v"],
+    ["isolated", "izole, ayrı", "adj"],
+    ["jail", "hapishane", "n"],
+    ["jet", "jet uçağı", "n"],
+    ["joint", "ortak, eklem", "adj"],
+    ["journalism", "gazetecilik", "n"],
+    ["jury", "jüri", "n"],
+    ["kit", "takım, set", "n"],
+    ["ladder", "merdiven", "n"],
+    ["landing", "iniş, sahanlık", "n"],
+    ["lane", "şerit, dar yol", "n"],
+    ["lately", "son zamanlarda", "adv"],
+    ["leaflet", "broşür", "n"],
+    ["legend", "efsane", "n"],
+    ["lens", "mercek, lens", "n"],
+    ["lifetime", "ömür boyu", "n"],
+    ["lighting", "aydınlatma", "n"],
+    ["likewise", "benzer şekilde", "adv"],
+    ["limitation", "kısıtlama, sınırlama", "n"],
+    ["literally", "tam anlamıyla", "adv"],
+    ["literary", "edebi", "adj"],
+    ["litre", "litre", "n"],
+    ["litter", "çöp, çer çöp", "n"],
+    ["logo", "logo", "n"],
+    ["lottery", "piyango", "n"],
+    ["loyal", "sadık", "adj"],
+    ["lyric", "şarkı sözü", "n"],
+    ["magnificent", "muhteşem", "adj"],
+    ["make-up", "makyaj", "n"],
+    ["making", "yapım", "n"],
+    ["manufacture", "üretmek, imal etmek", "v"],
+    ["manufacturing", "üretim, imalat", "n"],
+    ["marathon", "maraton", "n"],
+    ["margin", "marj, kenar boşluğu", "n"],
+    ["marker", "kalem, işaretleyici", "n"],
+    ["martial", "askeri, savaş", "adj"],
+    ["mate", "arkadaş, eş", "n"],
+    ["mayor", "belediye başkanı", "n"],
+    ["mechanic", "tamirci", "n"],
+    ["mechanical", "mekanik", "adj"],
+    ["mechanism", "mekanizma", "n"],
+    ["medal", "madalya", "n"],
+    ["medication", "ilaç tedavisi", "n"],
+    ["membership", "üyelik", "n"],
+    ["memorable", "unutulmaz", "adj"],
+    ["metaphor", "metafor, mecaz", "n"],
+    ["miner", "madenci", "n"],
+    ["miserable", "perişan, zavallı", "adj"],
+    ["mode", "mod, biçim", "n"],
+    ["modest", "alçakgönüllü, mütevazı", "adj"],
+    ["monster", "canavar", "n"],
+    ["monthly", "aylık", "adj"],
+    ["monument", "anıt", "n"],
+    ["moreover", "üstelik, dahası", "adv"],
+    ["mortgage", "ipotek, konut kredisi", "n"],
+    ["mosque", "cami", "n"],
+    ["motion", "hareket", "n"],
+    ["motivate", "motive etmek", "v"],
+    ["motivation", "motivasyon", "n"],
+    ["moving", "duygulandırıcı, hareketli", "adj"],
+    ["myth", "mit, efsane", "n"],
+    ["naked", "çıplak", "adj"],
+    ["nasty", "kötü, iğrenç", "adj"],
+    ["navigation", "navigasyon, seyrüsefer", "n"],
+    ["nearby", "yakın, yakında", "adj"],
+    ["necessity", "gereklilik, zorunluluk", "n"],
+    ["negotiate", "müzakere etmek", "v"],
+    ["negotiation", "müzakere", "n"],
+    ["neutral", "tarafsız, nötr", "adj"],
+    ["newly", "yeni, yakında", "adv"],
+    ["norm", "norm, standart", "n"],
+    ["notebook", "defter, dizüstü bilgisayar", "n"],
+    ["novelist", "romancı", "n"],
+    ["nowadays", "günümüzde", "adv"],
+    ["nursing", "hemşirelik", "adj"],
+    ["nutrition", "beslenme", "n"],
+    ["obesity", "obezite", "n"],
+    ["observer", "gözlemci", "n"],
+    ["obstacle", "engel", "n"],
+    ["occupation", "meslek, işgal", "n"],
+    ["occupy", "işgal etmek, meşgul etmek", "v"],
+    ["offender", "suçlu", "n"],
+    ["ongoing", "devam eden", "adj"],
+    ["openly", "açıkça", "adv"],
+    ["opera", "opera", "n"],
+    ["operator", "operatör", "n"],
+    ["optimistic", "iyimser", "adj"],
+    ["orchestra", "orkestra", "n"],
+    ["organic", "organik", "adj"],
+    ["outfit", "kıyafet", "n"],
+    ["output", "çıktı", "n"],
+    ["outstanding", "olağanüstü", "adj"],
+    ["overcome", "üstesinden gelmek", "v"],
+    ["overnight", "gece boyunca", "adv"],
+    ["overseas", "denizaşırı", "adv"],
+    ["ownership", "sahiplik", "n"],
+    ["oxygen", "oksijen", "n"],
+    ["packet", "paket", "n"],
+    ["palm", "avuç içi, palmiye", "n"],
+    ["panic", "panik", "n"],
+    ["parade", "geçit töreni", "n"],
+    ["parallel", "paralel", "adj"],
+    ["participation", "katılım", "n"],
+    ["partnership", "ortaklık", "n"],
+    ["part-time", "yarı zamanlı", "adj"],
+    ["passionate", "tutkulu", "adj"],
+    ["password", "şifre", "n"],
+    ["patience", "sabır", "n"],
+    ["pause", "duraklamak, ara", "v"],
+    ["peer", "akran", "n"],
+    ["penalty", "ceza, penaltı", "n"],
+    ["perceive", "algılamak", "v"],
+    ["perception", "algı", "n"],
+    ["permanently", "kalıcı olarak", "adv"],
+    ["pill", "hap", "n"],
+    ["pity", "acıma, yazık", "n"],
+    ["placement", "yerleştirme, staj", "n"],
+    ["portion", "porsiyon, kısım", "n"],
+    ["potentially", "potansiyel olarak", "adv"],
+    ["precede", "önce gelmek", "v"],
+    ["precious", "değerli", "adj"],
+    ["precise", "kesin, hassas", "adj"],
+    ["precisely", "tam olarak", "adv"],
+    ["predictable", "tahmin edilebilir", "adj"],
+    ["preference", "tercih", "n"],
+    ["pride", "gurur", "n"],
+    ["primarily", "öncelikle", "adv"],
+    ["principal", "ana, baş", "adj"],
+    ["prior", "önceki", "adj"],
+    ["probability", "olasılık", "n"],
+    ["probable", "muhtemel", "adj"],
+    ["proceed", "devam etmek, ilerlemek", "v"],
+    ["programming", "programlama", "n"],
+    ["progressive", "ilerici, aşamalı", "adj"],
+    ["prohibit", "yasaklamak", "v"],
+    ["promising", "umut verici", "adj"],
+    ["promotion", "terfi, tanıtım", "n"],
+    ["prompt", "yöneltmek, harekete geçirmek", "v"],
+    ["proportion", "oran, orantı", "n"],
+    ["protein", "protein", "n"],
+    ["protester", "protestocu", "n"],
+    ["psychological", "psikolojik", "adj"],
+    ["publicity", "tanıtım, duyuru", "n"],
+    ["publishing", "yayıncılık", "n"],
+    ["punk", "punk", "n"],
+    ["purely", "tamamen, salt", "adv"],
+    ["pursuit", "takip, peşinden gitme", "n"],
+    ["puzzle", "bulmaca", "n"],
+    ["questionnaire", "anket", "n"],
+    ["racial", "ırksal", "adj"],
+    ["racism", "ırkçılık", "n"],
+    ["racist", "ırkçı", "adj"],
+    ["radiation", "radyasyon", "n"],
+    ["rail", "ray, demiryolu", "n"],
+    ["random", "rastgele", "adj"],
+    ["rat", "sıçan, fare", "n"],
+    ["rating", "değerlendirme, derecelendirme", "n"],
+    ["reasonably", "makul ölçüde", "adv"],
+    ["rebuild", "yeniden inşa etmek", "v"],
+    ["receiver", "alıcı", "n"],
+    ["recession", "ekonomik durgunluk", "n"],
+    ["reckon", "saymak, varsaymak", "v"],
+    ["recognition", "tanınma, kabul", "n"],
+    ["recovery", "iyileşme, kurtarma", "n"],
+    ["recruit", "işe almak, üye yapmak", "v"],
+    ["recruitment", "işe alım", "n"],
+    ["referee", "hakem", "n"],
+    ["refugee", "mülteci", "n"],
+    ["registration", "kayıt", "n"],
+    ["regulate", "düzenlemek", "v"],
+    ["reinforce", "güçlendirmek, takviye etmek", "v"],
+    ["relieve", "rahatlatmak", "v"],
+    ["relieved", "rahatlamış", "adj"],
+    ["remarkable", "dikkate değer, kayda değer", "adj"],
+    ["remarkably", "dikkat çekici şekilde", "adv"],
+    ["reporting", "raporlama, haber yapma", "n"],
+    ["resign", "istifa etmek", "v"],
+    ["resolution", "çözüm, karar", "n"],
+    ["restore", "eski haline getirmek", "v"],
+    ["restrict", "kısıtlamak", "v"],
+    ["restriction", "kısıtlama", "n"],
+    ["retail", "perakende", "n"],
+    ["retirement", "emeklilik", "n"],
+    ["revenue", "gelir, kazanç", "n"],
+    ["revision", "gözden geçirme, revizyon", "n"],
+    ["ridiculous", "saçma, gülünç", "adj"],
+    ["risky", "riskli", "adj"],
+    ["rival", "rakip", "n"],
+    ["rob", "soymak", "v"],
+    ["robbery", "soygun", "n"],
+    ["rocket", "roket", "n"],
+    ["romance", "romantizm, aşk", "n"],
+    ["rose", "gül", "n"],
+    ["roughly", "kabaca, yaklaşık", "adv"],
+    ["ruin", "yıkmak, harabe", "v"],
+    ["satisfaction", "tatmin, memnuniyet", "n"],
+    ["scandal", "skandal", "n"],
+    ["scare", "korkutmak", "v"],
+    ["scenario", "senaryo", "n"],
+    ["scholar", "akademisyen, bilgin", "n"],
+    ["scholarship", "burs", "n"],
+    ["scratch", "kaşımak, çizmek", "v"],
+    ["screening", "tarama, gösterim", "n"],
+    ["seeker", "arayan kişi", "n"],
+    ["seminar", "seminer", "n"],
+    ["settler", "yerleşimci", "n"],
+    ["severely", "ciddi şekilde", "adv"],
+    ["sexy", "seksi", "adj"],
+    ["shaped", "şekilli", "adj"],
+    ["shocking", "şok edici", "adj"],
+    ["shore", "kıyı, sahil", "n"],
+    ["shortage", "kıtlık, eksiklik", "n"],
+    ["shortly", "kısa süre sonra", "adv"],
+    ["short-term", "kısa vadeli", "adj"],
+    ["sibling", "kardeş", "n"],
+    ["signature", "imza", "n"],
+    ["significance", "önem", "n"],
+    ["skilled", "yetenekli, vasıflı", "adj"],
+    ["skull", "kafatası", "n"],
+    ["slogan", "slogan", "n"],
+    ["so-called", "sözde, sözüm ona", "adj"],
+    ["somehow", "bir şekilde", "adv"],
+    ["sometime", "bir ara, bir gün", "adv"],
+    ["sophisticated", "sofistike, gelişmiş", "adj"],
+    ["spare", "yedek, ayırmak", "adj"],
+    ["specialize", "uzmanlaşmak", "v"],
+    ["specify", "belirtmek", "v"],
+    ["spectacular", "muhteşem, göz alıcı", "adj"],
+    ["spectator", "seyirci", "n"],
+    ["speculate", "tahmin yürütmek, spekülasyon yapmak", "v"],
+    ["speculation", "spekülasyon", "n"],
+    ["spice", "baharat", "n"],
+    ["spill", "dökmek, dökülmek", "v"],
+    ["spite", "kin, inat", "n"],
+    ["spoil", "şımartmak, bozmak", "v"],
+    ["spokesman", "sözcü (erkek)", "n"],
+    ["spokesperson", "sözcü", "n"],
+    ["spokeswoman", "sözcü (kadın)", "n"],
+    ["sponsorship", "sponsorluk", "n"],
+    ["sporting", "sportif", "adj"],
+    ["stall", "tezgâh, bölme", "n"],
+    ["stance", "duruş, tavır", "n"],
+    ["starve", "açlıktan ölmek", "v"],
+    ["steadily", "istikrarlı şekilde", "adv"],
+    ["steam", "buhar", "n"],
+    ["stimulate", "uyarmak, teşvik etmek", "v"],
+    ["strengthen", "güçlendirmek", "v"],
+    ["strictly", "kesinlikle, sıkı şekilde", "adv"],
+    ["stroke", "felç, vuruş", "n"],
+    ["stunning", "çarpıcı, muhteşem", "adj"],
+    ["subsequent", "sonraki", "adj"],
+    ["subsequently", "daha sonra", "adv"],
+    ["suburb", "banliyö", "n"],
+    ["suffering", "acı çekme", "n"],
+    ["sufficient", "yeterli", "adj"],
+    ["sufficiently", "yeterince", "adv"],
+    ["super", "süper", "adj"],
+    ["surgeon", "cerrah", "n"],
+    ["survival", "hayatta kalma", "n"],
+    ["survivor", "hayatta kalan", "n"],
+    ["suspend", "askıya almak", "v"],
+    ["sustainable", "sürdürülebilir", "adj"],
+    ["swallow", "yutmak", "v"],
+    ["sympathetic", "sempatik, anlayışlı", "adj"],
+    ["tackle", "üstesinden gelmek, müdahale etmek", "v"],
+    ["tag", "etiket", "n"],
+    ["tap", "hafifçe vurmak, musluk", "v"],
+    ["technological", "teknolojik", "adj"],
+    ["teens", "ergenlik dönemi", "n"],
+    ["temple", "tapınak, şakak", "n"],
+    ["temporarily", "geçici olarak", "adv"],
+    ["tendency", "eğilim", "n"],
+    ["tension", "gerilim, gerginlik", "n"],
+    ["terminal", "terminal", "n"],
+    ["terms", "şartlar, terimler", "n"],
+    ["terribly", "berbat şekilde, çok", "adv"],
+    ["terrify", "dehşete düşürmek", "v"],
+    ["territory", "bölge, toprak", "n"],
+    ["terror", "terör, dehşet", "n"],
+    ["terrorism", "terörizm", "n"],
+    ["terrorist", "terörist", "n"],
+    ["testing", "test etme", "n"],
+    ["textbook", "ders kitabı", "n"],
+    ["theft", "hırsızlık", "n"],
+    ["therapist", "terapist", "n"],
+    ["thesis", "tez", "n"],
+    ["thorough", "kapsamlı, titiz", "adj"],
+    ["thoroughly", "iyice, baştan sona", "adv"],
+    ["thumb", "başparmak", "n"],
+    ["timing", "zamanlama", "n"],
+    ["tissue", "doku, mendil", "n"],
+    ["ton", "ton (1016 kg)", "n"],
+    ["tonne", "metrik ton", "n"],
+    ["tournament", "turnuva", "n"],
+    ["trace", "iz sürmek, izlemek", "v"],
+    ["trading", "ticaret, alışveriş", "n"],
+    ["tragedy", "trajedi, facia", "n"],
+    ["tragic", "trajik", "adj"],
+    ["trait", "özellik, nitelik", "n"],
+    ["transmit", "iletmek, yaymak", "v"],
+    ["transportation", "ulaşım", "n"],
+    ["trap", "tuzak, kapan", "v"],
+    ["treasure", "hazine", "n"],
+    ["tribe", "kabile", "n"],
+    ["trigger", "tetiklemek, başlatmak", "v"],
+    ["trillion", "trilyon", "num"],
+    ["troop", "asker, birlik", "n"],
+    ["tsunami", "tsunami", "n"],
+    ["ultimate", "en sonki, nihai", "adj"],
+    ["unacceptable", "kabul edilemez", "adj"],
+    ["uncertainty", "belirsizlik", "n"],
+    ["undergo", "geçirmek, maruz kalmak", "v"],
+    ["undertake", "üstlenmek", "v"],
+    ["unfold", "açılmak, ortaya çıkmak", "v"],
+    ["unfortunate", "talihsiz", "adj"],
+    ["unite", "birleştirmek", "v"],
+    ["unity", "birlik", "n"],
+    ["universal", "evrensel", "adj"],
+    ["urgent", "acil", "adj"],
+    ["usage", "kullanım", "n"],
+    ["useless", "işe yaramaz", "adj"],
+    ["valid", "geçerli", "adj"],
+    ["variation", "değişim, çeşitleme", "n"],
+    ["vertical", "dikey", "adj"],
+    ["viewpoint", "bakış açısı", "n"],
+    ["visa", "vize", "n"],
+    ["visible", "görünür", "adj"],
+    ["voluntary", "gönüllü", "adj"],
+    ["voting", "oylama", "n"],
+    ["wander", "dolaşmak, gezinmek", "v"],
+    ["warming", "ısınma", "n"],
+    ["weekly", "haftalık", "adj"],
+    ["weird", "tuhaf, garip", "adj"],
+    ["welfare", "refah, sosyal yardım", "n"],
+    ["wheat", "buğday", "n"],
+    ["whoever", "her kim", "pron"],
+    ["widespread", "yaygın", "adj"],
+    ["wisdom", "bilgelik", "n"],
+    ["withdraw", "geri çekmek, çekilmek", "v"],
+    ["workforce", "iş gücü", "n"],
+    ["workplace", "iş yeri", "n"],
+    ["workshop", "atölye, çalıştay", "n"],
+    ["worm", "solucan", "n"],
+    ["wrist", "bilek", "n"]
+  ],
+  C1: [
+    ["abolish", "yürürlükten kaldırmak, kaldırmak", "v"],
+    ["abortion", "kürtaj", "n"],
+    ["absence", "yokluk, devamsızlık", "n"],
+    ["absent", "yok, mevcut olmayan", "adj"],
+    ["absurd", "saçma, anlamsız", "adj"],
+    ["abundance", "bolluk, çokluk", "n"],
+    ["abuse", "istismar, kötüye kullanma", "n"],
+    ["academy", "akademi", "n"],
+    ["accelerate", "hızlandırmak", "v"],
+    ["acceptance", "kabul", "n"],
+    ["accessible", "erişilebilir", "adj"],
+    ["accomplishment", "başarı", "n"],
+    ["accordance", "uygunluk, mutabakat", "n"],
+    ["accordingly", "buna göre", "adv"],
+    ["accountability", "hesap verebilirlik", "n"],
+    ["accountable", "hesap verebilir, sorumlu", "adj"],
+    ["accumulate", "biriktirmek", "v"],
+    ["accumulation", "birikim", "n"],
+    ["accusation", "suçlama", "n"],
+    ["accused", "sanık", "n"],
+    ["acid", "asitli, ekşi", "adj"],
+    ["acquisition", "edinme, satın alma", "n"],
+    ["acre", "dönüm (akre)", "n"],
+    ["activation", "etkinleştirme", "n"],
+    ["activist", "aktivist", "n"],
+    ["acute", "akut, keskin", "adj"],
+    ["adaptation", "uyarlama, adaptasyon", "n"],
+    ["adhere", "bağlı kalmak, yapışmak", "v"],
+    ["adjacent", "bitişik, komşu", "adj"],
+    ["adjustment", "ayarlama, düzeltme", "n"],
+    ["administer", "yönetmek, uygulamak", "v"],
+    ["administrative", "idari", "adj"],
+    ["administrator", "yönetici", "n"],
+    ["admission", "kabul, itiraf", "n"],
+    ["adolescent", "ergen", "n"],
+    ["adoption", "evlat edinme, benimseme", "n"],
+    ["adverse", "olumsuz, ters", "adj"],
+    ["advocate", "savunucu", "n"],
+    ["aesthetic", "estetik", "adj"],
+    ["affection", "sevgi, şefkat", "n"],
+    ["aftermath", "sonuç, akıbet", "n"],
+    ["aggression", "saldırganlık", "n"],
+    ["agricultural", "tarımsal", "adj"],
+    ["aide", "yardımcı", "n"],
+    ["albeit", "her ne kadar olsa da", "conj"],
+    ["alert", "uyarmak, alarm", "v"],
+    ["alien", "yabancı, uzaylı", "adj"],
+    ["align", "hizalamak", "v"],
+    ["alignment", "hizalama, uyum", "n"],
+    ["alike", "benzer, aynı şekilde", "adv"],
+    ["allegation", "iddia", "n"],
+    ["allege", "iddia etmek", "v"],
+    ["allegedly", "iddiaya göre", "adv"],
+    ["alliance", "ittifak", "n"],
+    ["allocate", "tahsis etmek", "v"],
+    ["allocation", "tahsis", "n"],
+    ["allowance", "ödenek, harçlık", "n"],
+    ["ally", "müttefik", "n"],
+    ["aluminium", "alüminyum", "n"],
+    ["amateur", "amatör", "adj"],
+    ["ambassador", "büyükelçi", "n"],
+    ["amend", "değiştirmek, düzeltmek", "v"],
+    ["amendment", "değişiklik (yasa)", "n"],
+    ["amid", "ortasında, arasında", "prep"],
+    ["analogy", "benzetme, analoji", "n"],
+    ["anchor", "çapa, demir", "n"],
+    ["angel", "melek", "n"],
+    ["anonymous", "anonim, isimsiz", "adj"],
+    ["apparatus", "aygıt, cihaz", "n"],
+    ["appealing", "çekici, cazip", "adj"],
+    ["appetite", "iştah", "n"],
+    ["applaud", "alkışlamak", "v"],
+    ["applicable", "uygulanabilir", "adj"],
+    ["appoint", "atamak, randevu vermek", "v"],
+    ["appreciation", "takdir, değer bilme", "n"],
+    ["arbitrary", "keyfi, rastgele", "adj"],
+    ["architectural", "mimari", "adj"],
+    ["archive", "arşiv", "n"],
+    ["arena", "arena, alan", "n"],
+    ["arguably", "tartışmasız, muhtemelen", "adv"],
+    ["arm", "silahlandırmak", "v"],
+    ["array", "dizi, dizilim", "n"],
+    ["articulate", "açıkça ifade etmek", "v"],
+    ["ash", "kül", "n"],
+    ["aspiration", "özlem, hedef", "n"],
+    ["aspire", "hedeflemek, özlem duymak", "v"],
+    ["assassination", "suikast", "n"],
+    ["assault", "saldırı", "n"],
+    ["assemble", "toplamak, monte etmek", "v"],
+    ["assembly", "meclis, montaj", "n"],
+    ["assert", "iddia etmek, savunmak", "v"],
+    ["assertion", "iddia, ileri sürme", "n"],
+    ["assurance", "güvence", "n"],
+    ["asylum", "sığınma, iltica", "n"],
+    ["atrocity", "vahşet, zulüm", "n"],
+    ["attain", "elde etmek, ulaşmak", "v"],
+    ["attendance", "katılım, devam", "n"],
+    ["attorney", "avukat", "n"],
+    ["attribute", "atfetmek, özellik", "v"],
+    ["audit", "denetim", "n"],
+    ["authentic", "otantik, gerçek", "adj"],
+    ["authorize", "yetkilendirmek", "v"],
+    ["auto", "otomobil", "n"],
+    ["autonomy", "özerklik", "n"],
+    ["availability", "bulunabilirlik", "n"],
+    ["await", "beklemek", "v"],
+    ["backdrop", "arka plan", "n"],
+    ["backing", "destek", "n"],
+    ["backup", "yedek", "n"],
+    ["bail", "kefalet", "n"],
+    ["ballot", "oy pusulası, oylama", "n"],
+    ["banner", "afiş, pankart", "n"],
+    ["bare", "çıplak, yalın", "adj"],
+    ["barrel", "varil, namlu", "n"],
+    ["bass", "bas (müzik)", "n"],
+    ["bat", "vurmak (sopa ile)", "v"],
+    ["battlefield", "savaş alanı", "n"],
+    ["bay", "körfez", "n"],
+    ["beam", "ışın, kiriş", "n"],
+    ["beast", "hayvan, canavar", "n"],
+    ["behalf", "adına, lehine", "n"],
+    ["beloved", "sevilen, sevgili", "adj"],
+    ["bench", "bank, kürsü", "n"],
+    ["benchmark", "ölçüt, kıyaslama", "n"],
+    ["beneath", "altında", "prep"],
+    ["beneficiary", "yararlanan kişi", "n"],
+    ["betray", "ihanet etmek", "v"],
+    ["bind", "bağlamak", "v"],
+    ["biography", "biyografi", "n"],
+    ["bishop", "piskopos", "n"],
+    ["bizarre", "tuhaf, acayip", "adj"],
+    ["blade", "bıçak, palet", "n"],
+    ["blast", "patlama", "n"],
+    ["bleed", "kanamak", "v"],
+    ["blend", "karıştırmak, harmanlamak", "v"],
+    ["bless", "kutsamak", "v"],
+    ["blessing", "kutsama, nimet", "n"],
+    ["boast", "övünmek", "v"],
+    ["bonus", "ikramiye, bonus", "n"],
+    ["boom", "patlama, hızlı büyüme", "n"],
+    ["bounce", "zıplamak", "v"],
+    ["boundary", "sınır", "n"],
+    ["bow", "eğilmek, yay", "v"],
+    ["breach", "ihlal", "n"],
+    ["breakdown", "arıza, çöküş", "n"],
+    ["breakthrough", "atılım, çığır açan gelişme", "n"],
+    ["breed", "yetiştirmek, üremek", "v"],
+    ["broadband", "geniş bant", "n"],
+    ["browser", "tarayıcı", "n"],
+    ["brutal", "acımasız, vahşi", "adj"],
+    ["buck", "dolar (argo)", "n"],
+    ["buddy", "arkadaş, dost", "n"],
+    ["buffer", "tampon", "n"],
+    ["bulk", "büyük miktar", "n"],
+    ["burden", "yük", "n"],
+    ["bureaucracy", "bürokrasi", "n"],
+    ["burial", "defin, gömme", "n"],
+    ["burst", "patlamak, fışkırmak", "v"],
+    ["cabinet", "kabine, dolap", "n"],
+    ["calculation", "hesaplama", "n"],
+    ["canvas", "tuval", "n"],
+    ["capability", "yetenek, kapasite", "n"],
+    ["capitalism", "kapitalizm", "n"],
+    ["capitalist", "kapitalist", "adj"],
+    ["cargo", "kargo, yük", "n"],
+    ["carriage", "vagon, taşıma", "n"],
+    ["carve", "oymak, kesmek", "v"],
+    ["casino", "kumarhane", "n"],
+    ["casualty", "kayıp, yaralı", "n"],
+    ["catalogue", "katalog", "n"],
+    ["cater", "yemek hizmeti vermek, hitap etmek", "v"],
+    ["cattle", "sığır", "n"],
+    ["caution", "dikkat, uyarı", "n"],
+    ["cautious", "dikkatli, temkinli", "adj"],
+    ["cease", "durmak, son vermek", "v"],
+    ["cemetery", "mezarlık", "n"],
+    ["chamber", "oda, hücre", "n"],
+    ["chaos", "kaos", "n"],
+    ["characterize", "karakterize etmek", "v"],
+    ["charm", "cazibe, çekicilik", "n"],
+    ["charter", "tüzük, kiralamak", "n"],
+    ["chronic", "kronik", "adj"],
+    ["chunk", "büyük parça", "n"],
+    ["circulate", "dolaşmak, yaymak", "v"],
+    ["circulation", "dolaşım, tiraj", "n"],
+    ["citizenship", "vatandaşlık", "n"],
+    ["civic", "sivil, kente ait", "adj"],
+    ["civilian", "sivil", "n"],
+    ["clarity", "netlik, açıklık", "n"],
+    ["clash", "çatışma", "n"],
+    ["classification", "sınıflandırma", "n"],
+    ["cling", "tutunmak, sıkıca yapışmak", "v"],
+    ["clinical", "klinik", "adj"],
+    ["closure", "kapanış, son", "n"],
+    ["cluster", "küme, grup", "n"],
+    ["coalition", "koalisyon", "n"],
+    ["coastal", "kıyıya ait", "adj"],
+    ["cocktail", "kokteyl", "n"],
+    ["cognitive", "bilişsel", "adj"],
+    ["coincide", "denk gelmek, çakışmak", "v"],
+    ["collaborate", "iş birliği yapmak", "v"],
+    ["collaboration", "iş birliği", "n"],
+    ["collective", "kolektif, toplu", "adj"],
+    ["collision", "çarpışma", "n"],
+    ["colonial", "sömürge ile ilgili", "adj"],
+    ["columnist", "köşe yazarı", "n"],
+    ["combat", "savaş, mücadele", "n"],
+    ["commence", "başlamak", "v"],
+    ["commentary", "yorum, açıklama", "n"],
+    ["commentator", "yorumcu", "n"],
+    ["commerce", "ticaret", "n"],
+    ["commissioner", "komisyon üyesi, müdür", "n"],
+    ["commodity", "emtia, mal", "n"],
+    ["communist", "komünist", "adj"],
+    ["companion", "arkadaş, eşlikçi", "n"],
+    ["comparable", "karşılaştırılabilir", "adj"],
+    ["compassion", "şefkat, merhamet", "n"],
+    ["compel", "zorlamak", "v"],
+    ["compelling", "ilgi çekici, zorlayıcı", "adj"],
+    ["compensate", "telafi etmek, tazminat ödemek", "v"],
+    ["compensation", "tazminat", "n"],
+    ["competence", "yetkinlik", "n"],
+    ["competent", "yetkin, ehil", "adj"],
+    ["compile", "derlemek", "v"],
+    ["complement", "tamamlamak", "v"],
+    ["complexity", "karmaşıklık", "n"],
+    ["compliance", "uyma, itaat", "n"],
+    ["complication", "komplikasyon, karışıklık", "n"],
+    ["comply", "uymak", "v"],
+    ["composition", "kompozisyon, bileşim", "n"],
+    ["compromise", "uzlaşma, taviz", "n"],
+    ["compute", "hesaplamak", "v"],
+    ["conceal", "gizlemek, saklamak", "v"],
+    ["concede", "kabul etmek, taviz vermek", "v"],
+    ["conceive", "tasavvur etmek, gebe kalmak", "v"],
+    ["conception", "kavrayış, tasavvur", "n"],
+    ["concession", "taviz, imtiyaz", "n"],
+    ["condemn", "kınamak, mahkum etmek", "v"],
+    ["confer", "danışmak, vermek", "v"],
+    ["confession", "itiraf", "n"],
+    ["configuration", "yapılandırma", "n"],
+    ["confine", "sınırlamak, kısıtlamak", "v"],
+    ["confirmation", "onay, doğrulama", "n"],
+    ["confront", "yüzleşmek, karşılaşmak", "v"],
+    ["confrontation", "yüzleşme, çatışma", "n"],
+    ["congratulate", "tebrik etmek", "v"],
+    ["congregation", "cemaat", "n"],
+    ["congressional", "Kongre ile ilgili", "adj"],
+    ["conquer", "fethetmek, yenmek", "v"],
+    ["conscience", "vicdan", "n"],
+    ["consciousness", "bilinç", "n"],
+    ["consecutive", "art arda, ardışık", "adj"],
+    ["consensus", "fikir birliği", "n"],
+    ["consent", "rıza, onay", "n"],
+    ["conserve", "korumak, muhafaza etmek", "v"],
+    ["consistency", "tutarlılık", "n"],
+    ["consolidate", "pekiştirmek, birleştirmek", "v"],
+    ["constituency", "seçim bölgesi", "n"],
+    ["constitute", "oluşturmak", "v"],
+    ["constitution", "anayasa", "n"],
+    ["constitutional", "anayasal", "adj"],
+    ["constraint", "kısıt, sınırlama", "n"],
+    ["consultation", "danışma, istişare", "n"],
+    ["contemplate", "düşünmek, tasarlamak", "v"],
+    ["contempt", "küçümseme, hor görme", "n"],
+    ["contend", "iddia etmek, mücadele etmek", "v"],
+    ["contender", "iddialı, rakip", "n"],
+    ["content", "memnun, hoşnut", "adj"],
+    ["contention", "iddia, çekişme", "n"],
+    ["continually", "sürekli olarak", "adv"],
+    ["contractor", "müteahhit, taşeron", "n"],
+    ["contradiction", "çelişki", "n"],
+    ["contrary", "aksine, ters", "adj"],
+    ["contributor", "katkıda bulunan", "n"],
+    ["conversion", "dönüşüm, çevirme", "n"],
+    ["convict", "mahkum etmek", "v"],
+    ["conviction", "mahkumiyet, inanç", "n"],
+    ["cooperate", "iş birliği yapmak", "v"],
+    ["cooperative", "iş birlikçi, kooperatif", "adj"],
+    ["coordinate", "koordine etmek", "v"],
+    ["coordination", "koordinasyon", "n"],
+    ["coordinator", "koordinatör", "n"],
+    ["cop", "polis", "n"],
+    ["copper", "bakır", "n"],
+    ["copyright", "telif hakkı", "n"],
+    ["correction", "düzeltme", "n"],
+    ["correlate", "ilişkilendirmek", "v"],
+    ["correlation", "ilişki, korelasyon", "n"],
+    ["correspond", "uymak, yazışmak", "v"],
+    ["correspondence", "yazışma, uyum", "n"],
+    ["correspondent", "muhabir", "n"],
+    ["corresponding", "karşılık gelen", "adj"],
+    ["corrupt", "yozlaşmış, rüşvetçi", "adj"],
+    ["corruption", "yozlaşma, yolsuzluk", "n"],
+    ["costly", "pahalı, masraflı", "adj"],
+    ["councillor", "meclis üyesi", "n"],
+    ["counselling", "danışmanlık", "n"],
+    ["counsellor", "danışman", "n"],
+    ["counter", "karşı çıkmak, karşılık vermek", "v"],
+    ["counterpart", "karşılık, eş", "n"],
+    ["countless", "sayısız", "adj"],
+    ["coup", "darbe", "n"],
+    ["courtesy", "nezaket", "n"],
+    ["craft", "ustalıkla yapmak", "v"],
+    ["crawl", "emeklemek, sürünmek", "v"],
+    ["creator", "yaratıcı", "n"],
+    ["credibility", "güvenilirlik", "n"],
+    ["credible", "güvenilir, inandırıcı", "adj"],
+    ["creep", "sinsice ilerlemek", "v"],
+    ["critique", "eleştiri", "n"],
+    ["crown", "taç", "n"],
+    ["crude", "ham, kaba", "adj"],
+    ["crush", "ezmek", "v"],
+    ["crystal", "kristal", "n"],
+    ["cult", "kült, tarikat", "n"],
+    ["cultivate", "yetiştirmek, geliştirmek", "v"],
+    ["curiosity", "merak", "n"],
+    ["custody", "gözaltı, velayet", "n"],
+    ["cutting", "kesim, kesme", "n"],
+    ["cynical", "alaycı, kuşkucu", "adj"],
+    ["dam", "baraj", "n"],
+    ["damaging", "zarar verici", "adj"],
+    ["dawn", "şafak", "n"],
+    ["debris", "enkaz, döküntü", "n"],
+    ["debut", "ilk çıkış, debüt", "n"],
+    ["decision-making", "karar verme", "n"],
+    ["decisive", "belirleyici, kararlı", "adj"],
+    ["declaration", "bildiri, beyan", "n"],
+    ["dedicated", "kendini adamış", "adj"],
+    ["dedication", "kendini adama, ithaf", "n"],
+    ["deed", "iş, eylem, tapu", "n"],
+    ["deem", "saymak, kabul etmek", "v"],
+    ["default", "varsayılan, temerrüt", "n"],
+    ["defect", "kusur, ayıp", "n"],
+    ["defensive", "savunmacı", "adj"],
+    ["deficiency", "eksiklik, yetersizlik", "n"],
+    ["deficit", "açık (mali)", "n"],
+    ["defy", "meydan okumak, karşı gelmek", "v"],
+    ["delegate", "delege, temsilci", "n"],
+    ["delegation", "delegasyon, heyet", "n"],
+    ["delicate", "narin, hassas", "adj"],
+    ["demon", "şeytan, kötü ruh", "n"],
+    ["denial", "inkar, ret", "n"],
+    ["denounce", "kınamak, ihbar etmek", "v"],
+    ["dense", "yoğun, sık", "adj"],
+    ["density", "yoğunluk", "n"],
+    ["dependence", "bağımlılık", "n"],
+    ["depict", "tasvir etmek, betimlemek", "v"],
+    ["deploy", "yerleştirmek, konuşlandırmak", "v"],
+    ["deployment", "konuşlandırma", "n"],
+    ["deposit", "yatırmak, biriktirmek", "v"],
+    ["deprive", "yoksun bırakmak", "v"],
+    ["deputy", "vekil, yardımcı", "n"],
+    ["descend", "inmek", "v"],
+    ["descent", "iniş, soy", "n"],
+    ["designate", "atamak, belirtmek", "v"],
+    ["desirable", "arzu edilir", "adj"],
+    ["desktop", "masaüstü", "n"],
+    ["destructive", "yıkıcı", "adj"],
+    ["detain", "tutuklamak, alıkoymak", "v"],
+    ["detection", "tespit, saptama", "n"],
+    ["detention", "gözaltı, alıkoyma", "n"],
+    ["deteriorate", "kötüleşmek", "v"],
+    ["devastate", "harap etmek, yıkmak", "v"],
+    ["devil", "şeytan", "n"],
+    ["devise", "tasarlamak, icat etmek", "v"],
+    ["diagnose", "teşhis koymak", "v"],
+    ["diagnosis", "teşhis, tanı", "n"],
+    ["dictate", "dikte etmek, dayatmak", "v"],
+    ["dictator", "diktatör", "n"],
+    ["differentiate", "ayırt etmek", "v"],
+    ["dignity", "haysiyet, onur", "n"],
+    ["dilemma", "ikilem", "n"],
+    ["dimension", "boyut", "n"],
+    ["diminish", "azaltmak, küçültmek", "v"],
+    ["dip", "daldırmak, batırmak", "v"],
+    ["diplomat", "diplomat", "n"],
+    ["diplomatic", "diplomatik", "n"],
+    ["directory", "rehber, dizin", "n"],
+    ["disastrous", "felaket niteliğinde", "adj"],
+    ["discard", "atmak, çöpe atmak", "v"],
+    ["discharge", "tahliye etmek, salıvermek", "v"],
+    ["disclose", "açıklamak, ifşa etmek", "v"],
+    ["disclosure", "ifşa, açıklama", "n"],
+    ["discourse", "söylem, konuşma", "n"],
+    ["discretion", "takdir yetkisi, ihtiyat", "n"],
+    ["discrimination", "ayrımcılık", "n"],
+    ["dismissal", "kovma, ret", "n"],
+    ["displace", "yerinden etmek", "v"],
+    ["disposal", "elden çıkarma, atma", "n"],
+    ["dispose", "elden çıkarmak", "v"],
+    ["dispute", "anlaşmazlık, tartışma", "n"],
+    ["disrupt", "bozmak, aksatmak", "v"],
+    ["disruption", "aksama, bozulma", "n"],
+    ["dissolve", "çözmek, dağıtmak", "v"],
+    ["distinction", "ayrım, farklılık", "n"],
+    ["distinctive", "ayırt edici, özgün", "adj"],
+    ["distort", "çarpıtmak, bozmak", "v"],
+    ["distress", "sıkıntı, üzüntü", "n"],
+    ["disturbing", "rahatsız edici", "adj"],
+    ["divert", "saptırmak, yöneltmek", "v"],
+    ["divine", "ilahi, tanrısal", "adj"],
+    ["doctrine", "doktrin, öğreti", "n"],
+    ["documentation", "belgeleme", "n"],
+    ["domain", "alan, mülk", "n"],
+    ["dominance", "hakimiyet, baskınlık", "n"],
+    ["donor", "bağışçı, donör", "n"],
+    ["dose", "doz", "n"],
+    ["drain", "boşaltmak, akıtmak", "v"],
+    ["drift", "sürüklenmek", "v"],
+    ["driving", "sürüş, itici", "adj"],
+    ["drown", "boğulmak", "v"],
+    ["dual", "ikili, çift", "adj"],
+    ["dub", "seslendirmek, lakap takmak", "v"],
+    ["dumb", "sersem, dilsiz", "adj"],
+    ["duo", "ikili, düet", "n"],
+    ["dynamic", "dinamik (isim)", "n"],
+    ["eager", "istekli, hevesli", "adj"],
+    ["earnings", "kazanç", "n"],
+    ["ease", "kolaylık, rahatlık", "n"],
+    ["echo", "yankılanmak", "v"],
+    ["ecological", "ekolojik", "adj"],
+    ["educator", "eğitimci", "n"],
+    ["effectiveness", "etkililik", "n"],
+    ["efficiency", "verimlilik", "n"],
+    ["ego", "ego, benlik", "n"],
+    ["elaborate", "ayrıntılı, özenli", "adj"],
+    ["electoral", "seçimle ilgili", "adj"],
+    ["elevate", "yükseltmek", "v"],
+    ["eligible", "uygun, hak sahibi", "adj"],
+    ["elite", "elit, seçkin", "n"],
+    ["embark", "binmek, başlamak", "v"],
+    ["embarrassment", "utanç, mahcubiyet", "n"],
+    ["embassy", "büyükelçilik", "n"],
+    ["embed", "gömmek, yerleştirmek", "v"],
+    ["embody", "somutlaştırmak, içermek", "v"],
+    ["emergence", "ortaya çıkma", "n"],
+    ["empirical", "deneysel, görgül", "adj"],
+    ["empower", "güçlendirmek, yetki vermek", "v"],
+    ["enact", "yasalaştırmak, çıkarmak", "v"],
+    ["encompass", "kapsamak, içermek", "v"],
+    ["encouragement", "teşvik, cesaretlendirme", "n"],
+    ["encouraging", "cesaret verici", "adj"],
+    ["endeavour", "çaba, gayret", "n"],
+    ["endless", "sonsuz", "adj"],
+    ["endorse", "onaylamak, desteklemek", "v"],
+    ["endorsement", "onay, destek", "n"],
+    ["endure", "dayanmak, katlanmak", "v"],
+    ["enforce", "uygulamak, yürütmek", "v"],
+    ["enforcement", "uygulama, yürürlük", "n"],
+    ["engagement", "nişan, meşguliyet", "n"],
+    ["engaging", "ilgi çekici", "adj"],
+    ["enquire", "sormak, soruşturmak", "v"],
+    ["enrich", "zenginleştirmek", "v"],
+    ["enrol", "kaydolmak, kaydetmek", "v"],
+    ["ensue", "ardından gelmek", "v"],
+    ["enterprise", "girişim, teşebbüs", "n"],
+    ["enthusiast", "meraklı, hayran", "n"],
+    ["entitle", "hak vermek, başlık koymak", "v"],
+    ["entity", "varlık, kuruluş", "n"],
+    ["epidemic", "salgın", "n"],
+    ["equality", "eşitlik", "n"],
+    ["equation", "denklem", "n"],
+    ["erect", "dik, dikmek", "v"],
+    ["escalate", "tırmanmak, artmak", "v"],
+    ["essence", "öz, esas", "n"],
+    ["establishment", "kuruluş, kurum", "n"],
+    ["eternal", "sonsuz, ebedi", "adj"],
+    ["evacuate", "tahliye etmek", "v"],
+    ["evoke", "uyandırmak, çağrıştırmak", "v"],
+    ["evolutionary", "evrimsel", "adj"],
+    ["exaggerate", "abartmak", "v"],
+    ["excellence", "mükemmellik", "n"],
+    ["exceptional", "olağanüstü, istisnai", "adj"],
+    ["excess", "fazlalık, aşırılık", "n"],
+    ["exclusion", "dışlama, hariç tutma", "n"],
+    ["exclusive", "özel, münhasır", "adj"],
+    ["exclusively", "sadece, münhasıran", "adv"],
+    ["execute", "yürütmek, infaz etmek", "v"],
+    ["execution", "yürütme, idam", "n"],
+    ["exert", "uygulamak, sarf etmek", "v"],
+    ["exile", "sürgün", "n"],
+    ["exit", "çıkmak", "v"],
+    ["expenditure", "harcama, gider", "n"],
+    ["experimental", "deneysel", "adj"],
+    ["expire", "sona ermek, geçerliliğini yitirmek", "v"],
+    ["explicit", "açık, net", "adj"],
+    ["explicitly", "açıkça", "adv"],
+    ["exploitation", "sömürü, istismar", "n"],
+    ["explosive", "patlayıcı", "adj"],
+    ["extract", "çıkarmak, özümsemek", "v"],
+    ["extremist", "aşırılıkçı", "n"],
+    ["facilitate", "kolaylaştırmak", "v"],
+    ["faction", "grup, hizip", "n"],
+    ["faculty", "fakülte, yetenek", "n"],
+    ["fade", "solmak, kaybolmak", "v"],
+    ["fairness", "adalet, hakkaniyet", "n"],
+    ["fatal", "ölümcül", "adj"],
+    ["fate", "kader, talih", "n"],
+    ["favourable", "olumlu, lehte", "adj"],
+    ["feat", "başarı, marifet", "n"],
+    ["feminist", "feminist", "adj"],
+    ["fibre", "lif, fiber", "n"],
+    ["fierce", "vahşi, şiddetli", "adj"],
+    ["film-maker", "film yapımcısı", "n"],
+    ["filter", "filtre, süzgeç", "n"],
+    ["fine", "para cezası", "n"],
+    ["firearm", "ateşli silah", "n"],
+    ["fit", "uyum, kriz", "n"],
+    ["fixture", "demirbaş, fikstür", "n"],
+    ["flaw", "kusur, hata", "n"],
+    ["flawed", "kusurlu", "adj"],
+    ["flee", "kaçmak", "v"],
+    ["fleet", "filo", "n"],
+    ["flesh", "et, beden", "n"],
+    ["flexibility", "esneklik", "n"],
+    ["flourish", "gelişmek, parlamak", "v"],
+    ["fluid", "sıvı", "n"],
+    ["footage", "video kayıt", "n"],
+    ["foreigner", "yabancı (kişi)", "n"],
+    ["forge", "sahtesini yapmak, dövmek", "v"],
+    ["formula", "formül", "n"],
+    ["formulate", "formüle etmek, oluşturmak", "v"],
+    ["forth", "ileriye, dışarıya", "adv"],
+    ["forthcoming", "yaklaşan, gelecek", "adj"],
+    ["foster", "geliştirmek, beslemek", "v"],
+    ["fragile", "kırılgan", "adj"],
+    ["franchise", "imtiyaz, bayilik", "n"],
+    ["frankly", "açıkçası", "adv"],
+    ["frustrated", "hayal kırıklığına uğramış", "adj"],
+    ["frustrating", "sinir bozucu", "adj"],
+    ["frustration", "hayal kırıklığı, hüsran", "n"],
+    ["functional", "işlevsel", "adj"],
+    ["fundraising", "bağış toplama", "n"],
+    ["funeral", "cenaze töreni", "n"],
+    ["gallon", "galon", "n"],
+    ["gambling", "kumar", "n"],
+    ["gathering", "toplantı, toplanma", "n"],
+    ["gaze", "uzun bakış", "n"],
+    ["gear", "vites, donanım", "n"],
+    ["generic", "jenerik, genel", "adj"],
+    ["genocide", "soykırım", "n"],
+    ["glance", "kısa bakış", "n"],
+    ["glimpse", "kısa bakış, göz atma", "n"],
+    ["glorious", "şanlı, muhteşem", "adj"],
+    ["glory", "şan, zafer", "n"],
+    ["governance", "yönetişim", "n"],
+    ["grace", "zarafet, lütuf", "n"],
+    ["grasp", "kavramak, tutmak", "v"],
+    ["grave", "mezar", "n"],
+    ["grave", "ciddi, vahim", "adj"],
+    ["gravity", "yerçekimi, ciddiyet", "n"],
+    ["grid", "ızgara, şebeke", "n"],
+    ["grief", "keder, üzüntü", "n"],
+    ["grin", "sırıtmak", "v"],
+    ["grind", "öğütmek", "v"],
+    ["grip", "kavrayış, sıkı tutma", "n"],
+    ["gross", "brüt, kaba", "adj"],
+    ["guerrilla", "gerilla", "n"],
+    ["guidance", "rehberlik, yol gösterme", "n"],
+    ["guilt", "suçluluk", "n"],
+    ["gut", "bağırsak, sezgi", "n"],
+    ["hail", "övmek, selamlamak", "v"],
+    ["halfway", "yarı yolda", "adv"],
+    ["halt", "durdurmak", "v"],
+    ["handful", "avuç dolusu", "n"],
+    ["handling", "işleme, tutuş", "n"],
+    ["handy", "kullanışlı, yararlı", "adj"],
+    ["harassment", "taciz", "n"],
+    ["hardware", "donanım", "n"],
+    ["harmony", "uyum, ahenk", "n"],
+    ["harsh", "sert, acımasız", "adj"],
+    ["harvest", "hasat", "n"],
+    ["hatred", "nefret", "n"],
+    ["haunt", "musallat olmak", "v"],
+    ["hazard", "tehlike", "n"],
+    ["heighten", "yükseltmek, artırmak", "v"],
+    ["heritage", "miras", "n"],
+    ["hierarchy", "hiyerarşi", "n"],
+    ["high-profile", "dikkat çekici, üst düzey", "adj"],
+    ["hint", "ipucu, ima", "n"],
+    ["homeland", "anavatan", "n"],
+    ["hook", "kancalamak, takılmak", "v"],
+    ["hopeful", "umutlu", "adj"],
+    ["horizon", "ufuk", "n"],
+    ["horn", "boynuz, korna", "n"],
+    ["hostage", "rehine", "n"],
+    ["hostile", "düşmanca", "adj"],
+    ["hostility", "düşmanlık", "n"],
+    ["humanitarian", "insani", "adj"],
+    ["humanity", "insanlık", "n"],
+    ["humble", "alçakgönüllü", "adj"],
+    ["hydrogen", "hidrojen", "n"],
+    ["identification", "kimlik tespiti", "n"],
+    ["ideological", "ideolojik", "adj"],
+    ["ideology", "ideoloji", "n"],
+    ["idiot", "aptal, ahmak", "n"],
+    ["ignorance", "cehalet, bilgisizlik", "n"],
+    ["imagery", "imgeler, görüntüler", "n"],
+    ["immense", "muazzam, çok büyük", "adj"],
+    ["imminent", "yakın, an meselesi", "adj"],
+    ["implementation", "uygulama, yürürlüğe koyma", "n"],
+    ["imprison", "hapsetmek", "v"],
+    ["imprisonment", "hapsetme, hapis", "n"],
+    ["inability", "yetersizlik, beceriksizlik", "n"],
+    ["inadequate", "yetersiz", "adj"],
+    ["inappropriate", "uygunsuz", "adj"],
+    ["incidence", "olay, vakaların sıklığı", "n"],
+    ["inclined", "eğilimli", "adj"],
+    ["inclusion", "dahil etme, kapsama", "n"],
+    ["incur", "maruz kalmak, üstlenmek", "v"],
+    ["indicator", "gösterge", "n"],
+    ["indictment", "iddianame", "n"],
+    ["indigenous", "yerli", "adj"],
+    ["induce", "yol açmak, ikna etmek", "v"],
+    ["indulge", "düşkünlük göstermek", "v"],
+    ["inequality", "eşitsizlik", "n"],
+    ["infamous", "kötü ün salmış", "adj"],
+    ["infant", "bebek", "n"],
+    ["infect", "enfekte etmek", "v"],
+    ["inflict", "çektirmek, yüklemek", "v"],
+    ["influential", "etkili", "adj"],
+    ["inherent", "özünde olan, doğal", "adj"],
+    ["inhibit", "engellemek, ket vurmak", "v"],
+    ["initiate", "başlatmak", "v"],
+    ["inject", "enjekte etmek", "v"],
+    ["injection", "enjeksiyon", "n"],
+    ["injustice", "adaletsizlik", "n"],
+    ["inmate", "mahkum", "n"],
+    ["insertion", "ekleme, sokma", "n"],
+    ["insider", "içeriden kişi", "n"],
+    ["inspect", "denetlemek, incelemek", "v"],
+    ["inspection", "denetim, inceleme", "n"],
+    ["inspiration", "ilham", "n"],
+    ["instinct", "içgüdü", "n"],
+    ["institutional", "kurumsal", "adj"],
+    ["instruct", "talimat vermek, öğretmek", "v"],
+    ["instrumental", "araç niteliğinde, enstrümantal", "adj"],
+    ["insufficient", "yetersiz", "adj"],
+    ["insult", "hakaret", "n"],
+    ["intact", "sağlam, dokunulmamış", "adj"],
+    ["intake", "alım, giriş", "n"],
+    ["integral", "ayrılmaz, tamamlayıcı", "adj"],
+    ["integrated", "entegre, bütünleşik", "adj"],
+    ["integration", "entegrasyon, bütünleşme", "n"],
+    ["integrity", "dürüstlük, bütünlük", "n"],
+    ["intellectual", "entelektüel (kişi)", "n"],
+    ["intensify", "yoğunlaşmak, şiddetlenmek", "v"],
+    ["intensity", "yoğunluk", "n"],
+    ["intensive", "yoğun", "adj"],
+    ["intent", "niyet, amaç", "n"],
+    ["interactive", "etkileşimli", "adj"],
+    ["interface", "arayüz", "n"],
+    ["interfere", "müdahale etmek", "v"],
+    ["interference", "müdahale, parazit", "n"],
+    ["interim", "geçici", "adj"],
+    ["interior", "iç, içerideki", "adj"],
+    ["intermediate", "orta düzey, ara", "adj"],
+    ["intervene", "müdahale etmek", "v"],
+    ["intervention", "müdahale", "n"],
+    ["intimate", "samimi, yakın", "adj"],
+    ["intriguing", "ilgi çekici, merak uyandıran", "adj"],
+    ["investigator", "araştırmacı, müfettiş", "n"],
+    ["invisible", "görünmez", "adj"],
+    ["invoke", "başvurmak, çağırmak", "v"],
+    ["involvement", "katılım, müdahil olma", "n"],
+    ["ironic", "ironik", "adj"],
+    ["ironically", "ironik şekilde", "adv"],
+    ["irony", "ironi", "n"],
+    ["irrelevant", "alakasız, ilgisiz", "adj"],
+    ["isolation", "izolasyon", "n"],
+    ["judicial", "yargısal", "adj"],
+    ["junction", "kavşak, bağlantı", "n"],
+    ["jurisdiction", "yargı yetkisi", "n"],
+    ["just", "adil, doğru", "adj"],
+    ["justification", "haklı çıkarma, gerekçe", "n"],
+    ["kidnap", "kaçırmak (insan)", "v"],
+    ["kidney", "böbrek", "n"],
+    ["kingdom", "krallık", "n"],
+    ["lad", "delikanlı, oğlan", "n"],
+    ["landlord", "ev sahibi", "n"],
+    ["landmark", "dönüm noktası, yer imi", "n"],
+    ["lap", "kucak, tur", "n"],
+    ["large-scale", "büyük ölçekli", "adj"],
+    ["laser", "lazer", "n"],
+    ["latter", "ikincisi, sonraki", "adj"],
+    ["lawn", "çimenlik", "n"],
+    ["lawsuit", "dava", "n"],
+    ["layout", "düzen, yerleşim", "n"],
+    ["leak", "sızıntı, sızdırmak", "v"],
+    ["leap", "sıçramak, atlamak", "v"],
+    ["legacy", "miras, kalıt", "n"],
+    ["legendary", "efsanevi", "adj"],
+    ["legislation", "yasama, mevzuat", "n"],
+    ["legislative", "yasama ile ilgili", "adj"],
+    ["legislature", "yasama meclisi", "n"],
+    ["legitimate", "meşru, yasal", "adj"],
+    ["lengthy", "uzun, upuzun", "adj"],
+    ["lesbian", "lezbiyen", "adj"],
+    ["lesser", "daha az", "adj"],
+    ["lethal", "öldürücü", "adj"],
+    ["liable", "sorumlu, yatkın", "adj"],
+    ["liberal", "liberal", "adj"],
+    ["liberation", "özgürleşme, kurtuluş", "n"],
+    ["liberty", "özgürlük", "n"],
+    ["license", "ruhsatlandırmak", "v"],
+    ["lifelong", "ömür boyu süren", "adj"],
+    ["likelihood", "olasılık, ihtimal", "n"],
+    ["limb", "uzuv", "n"],
+    ["linear", "doğrusal, lineer", "adj"],
+    ["line-up", "kadro, dizilim", "n"],
+    ["linger", "oyalanmak, kalmak", "v"],
+    ["listing", "liste, listeleme", "n"],
+    ["literacy", "okuryazarlık", "n"],
+    ["liver", "karaciğer", "n"],
+    ["lobby", "lobi", "n"],
+    ["log", "kütük, günlük", "n"],
+    ["logic", "mantık", "n"],
+    ["long-standing", "uzun süredir devam eden", "adj"],
+    ["long-time", "uzun zamandır", "adj"],
+    ["loom", "yaklaşmak, belirmek", "v"],
+    ["loop", "döngü, ilmek", "n"],
+    ["loyalty", "sadakat", "n"],
+    ["machinery", "makine, makineler", "n"],
+    ["magical", "büyülü, sihirli", "adj"],
+    ["magistrate", "sulh hakimi", "n"],
+    ["magnetic", "manyetik", "adj"],
+    ["magnitude", "büyüklük, önem", "n"],
+    ["mainland", "anakara", "n"],
+    ["mainstream", "ana akım", "n"],
+    ["maintenance", "bakım, onarım", "n"],
+    ["mandate", "yetki, görev", "n"],
+    ["mandatory", "zorunlu", "adj"],
+    ["manifest", "göstermek, açığa vurmak", "v"],
+    ["manipulate", "manipüle etmek, yönlendirmek", "v"],
+    ["manipulation", "manipülasyon", "n"],
+    ["manuscript", "el yazması", "n"],
+    ["march", "yürümek, geçit töreni", "n"],
+    ["marginal", "marjinal, kenarda kalan", "adj"],
+    ["marine", "denize ait", "adj"],
+    ["marketplace", "pazar yeri", "n"],
+    ["mask", "maske", "n"],
+    ["massacre", "katliam", "n"],
+    ["mathematical", "matematiksel", "adj"],
+    ["mature", "olgun", "adj"],
+    ["maximize", "en üst düzeye çıkarmak", "v"],
+    ["meaningful", "anlamlı", "adj"],
+    ["meantime", "bu arada", "n"],
+    ["medieval", "ortaçağa ait", "adj"],
+    ["meditation", "meditasyon", "n"],
+    ["melody", "melodi, ezgi", "n"],
+    ["memo", "not, muhtıra", "n"],
+    ["memoir", "anı, hatırat", "n"],
+    ["memorial", "anıt, anma", "n"],
+    ["mentor", "akıl hocası, mentor", "n"],
+    ["merchant", "tüccar", "n"],
+    ["mercy", "merhamet", "n"],
+    ["mere", "sadece, basit", "adj"],
+    ["merely", "sadece", "adv"],
+    ["merge", "birleşmek, kaynaşmak", "v"],
+    ["merger", "birleşme (şirket)", "n"],
+    ["merit", "değer, liyakat", "n"],
+    ["methodology", "metodoloji, yöntembilim", "n"],
+    ["midst", "orta yer", "n"],
+    ["migration", "göç", "n"],
+    ["militant", "militan", "n"],
+    ["militia", "milis", "n"],
+    ["mill", "değirmen, fabrika", "n"],
+    ["minimal", "asgari, en az", "adj"],
+    ["minimize", "en aza indirmek", "v"],
+    ["mining", "madencilik", "n"],
+    ["ministry", "bakanlık", "n"],
+    ["minute", "minik, çok küçük", "adj"],
+    ["miracle", "mucize", "n"],
+    ["misery", "perişanlık, sefalet", "n"],
+    ["misleading", "yanıltıcı", "adj"],
+    ["missile", "füze", "n"],
+    ["mob", "kalabalık, çete", "n"],
+    ["mobility", "hareketlilik", "n"],
+    ["mobilize", "harekete geçirmek, seferber etmek", "v"],
+    ["moderate", "ılımlı, orta", "adj"],
+    ["modification", "değişiklik, düzenleme", "n"],
+    ["momentum", "ivme, hız", "n"],
+    ["monk", "keşiş", "n"],
+    ["monopoly", "tekel", "n"],
+    ["morality", "ahlak", "n"],
+    ["motive", "güdü, neden", "n"],
+    ["motorist", "sürücü", "n"],
+    ["municipal", "belediyeye ait", "adj"],
+    ["mutual", "karşılıklı", "adj"],
+    ["namely", "yani, demek oluyor ki", "adv"],
+    ["nationwide", "ülke çapında", "adj"],
+    ["naval", "denize ait, deniz kuvvetlerine ait", "adj"],
+    ["neglect", "ihmal etmek", "v"],
+    ["neighbouring", "komşu", "adj"],
+    ["nest", "yuva", "n"],
+    ["net", "net (sonuç)", "adj"],
+    ["newsletter", "bülten", "n"],
+    ["niche", "niş, özel alan", "n"],
+    ["noble", "asil, soylu", "adj"],
+    ["nod", "başını sallamak", "v"],
+    ["nominate", "aday göstermek", "v"],
+    ["nomination", "adaylık", "n"],
+    ["nominee", "aday", "n"],
+    ["nonetheless", "yine de", "adv"],
+    ["non-profit", "kâr amacı gütmeyen", "adj"],
+    ["nonsense", "saçmalık", "n"],
+    ["noon", "öğle vakti", "n"],
+    ["notable", "kayda değer, ünlü", "adj"],
+    ["notably", "özellikle, dikkat çekici şekilde", "adv"],
+    ["notify", "bildirmek, haber vermek", "v"],
+    ["notorious", "kötü ün yapmış", "adj"],
+    ["novel", "yeni, özgün", "adj"],
+    ["nursery", "kreş, fidanlık", "n"],
+    ["objection", "itiraz", "n"],
+    ["oblige", "mecbur etmek, minnettar bırakmak", "v"],
+    ["obsess", "takıntı haline getirmek", "v"],
+    ["obsession", "takıntı, saplantı", "n"],
+    ["occasional", "ara sıra olan", "adj"],
+    ["occurrence", "olay, vuku bulma", "n"],
+    ["odds", "ihtimaller, olasılık", "n"],
+    ["offering", "sunum, teklif", "n"],
+    ["offspring", "yavru, evlat", "n"],
+    ["operational", "operasyonel, işler durumda", "adj"],
+    ["opt", "tercih etmek", "v"],
+    ["optical", "optik", "adj"],
+    ["optimism", "iyimserlik", "n"],
+    ["oral", "sözlü, ağızdan", "adj"],
+    ["organizational", "örgütsel, kurumsal", "adj"],
+    ["orientation", "oryantasyon, yönelim", "n"],
+    ["originate", "kaynaklanmak, doğmak", "v"],
+    ["outbreak", "salgın, patlak verme", "n"],
+    ["outing", "gezi", "n"],
+    ["outlet", "satış noktası, çıkış", "n"],
+    ["outlook", "bakış açısı, görünüm", "n"],
+    ["outrage", "öfke, hiddet", "n"],
+    ["outsider", "yabancı, dışarıdan biri", "n"],
+    ["overlook", "göz ardı etmek, gözden kaçırmak", "v"],
+    ["overly", "aşırı derecede", "adv"],
+    ["oversee", "denetlemek, gözetmek", "v"],
+    ["overturn", "devirmek, bozmak", "v"],
+    ["overwhelm", "bunaltmak, ezici şekilde etkilemek", "v"],
+    ["overwhelming", "ezici, bunaltıcı", "adj"],
+    ["pad", "ped, yastık", "n"],
+    ["parameter", "parametre", "n"],
+    ["parental", "ebeveynsel", "adj"],
+    ["parish", "kilise bölgesi", "n"],
+    ["parliamentary", "parlamenter", "adj"],
+    ["partial", "kısmi, taraflı", "adj"],
+    ["partially", "kısmen", "adv"],
+    ["passing", "geçici, geçen", "n"],
+    ["passive", "pasif, edilgen", "adj"],
+    ["pastor", "papaz", "n"],
+    ["patch", "yama, parça", "n"],
+    ["patent", "patent", "n"],
+    ["pathway", "yol, patika", "n"],
+    ["patrol", "devriye", "n"],
+    ["patron", "hami, müdavim", "n"],
+    ["peak", "zirve, doruk", "n"],
+    ["peasant", "köylü", "n"],
+    ["peculiar", "tuhaf, kendine özgü", "adj"],
+    ["persist", "ısrar etmek, sürmek", "v"],
+    ["persistent", "ısrarcı, kalıcı", "adj"],
+    ["personnel", "personel", "n"],
+    ["petition", "dilekçe, imza kampanyası", "n"],
+    ["philosopher", "filozof", "n"],
+    ["philosophical", "felsefi", "adj"],
+    ["physician", "hekim, doktor", "n"],
+    ["pioneer", "öncü", "n"],
+    ["pipeline", "boru hattı", "n"],
+    ["pirate", "korsan", "n"],
+    ["pit", "çukur, maden ocağı", "n"],
+    ["plea", "yalvarma, savunma", "n"],
+    ["plead", "yalvarmak, savunmak", "v"],
+    ["pledge", "söz vermek, vaat", "v"],
+    ["plug", "fiş, tıkaç", "v"],
+    ["plunge", "dalmak, düşmek", "v"],
+    ["pole", "kutup, direk", "n"],
+    ["poll", "anket, oylama", "n"],
+    ["pond", "gölet", "n"],
+    ["pop", "patlamak, çat sesi çıkarmak", "v"],
+    ["portfolio", "portföy", "n"],
+    ["portray", "tasvir etmek, canlandırmak", "v"],
+    ["postpone", "ertelemek", "v"],
+    ["post-war", "savaş sonrası", "adj"],
+    ["practitioner", "uygulayıcı, hekim", "n"],
+    ["preach", "vaaz vermek", "v"],
+    ["precedent", "emsal, geçmiş örnek", "n"],
+    ["precision", "kesinlik, hassasiyet", "n"],
+    ["predator", "yırtıcı hayvan", "n"],
+    ["predecessor", "öncel, selef", "n"],
+    ["predominantly", "ağırlıklı olarak", "adv"],
+    ["pregnancy", "hamilelik", "n"],
+    ["prejudice", "ön yargı", "n"],
+    ["preliminary", "ön, hazırlık niteliğinde", "adj"],
+    ["premier", "başbakan, başlıca", "n"],
+    ["premise", "öncül, varsayım", "n"],
+    ["premium", "prim, üst düzey", "n"],
+    ["prescribe", "reçete yazmak, emretmek", "v"],
+    ["prescription", "reçete", "n"],
+    ["presently", "şu anda, halen", "adv"],
+    ["preservation", "koruma, muhafaza", "n"],
+    ["preside", "başkanlık etmek", "v"],
+    ["presidency", "başkanlık", "n"],
+    ["presidential", "cumhurbaşkanlığı ile ilgili", "adj"],
+    ["prestigious", "prestijli, saygın", "adj"],
+    ["presumably", "muhtemelen", "adv"],
+    ["presume", "varsaymak, farz etmek", "v"],
+    ["prevail", "galip gelmek, hüküm sürmek", "v"],
+    ["prevalence", "yaygınlık", "n"],
+    ["prevention", "önleme", "n"],
+    ["prey", "av", "n"],
+    ["principal", "müdür, asıl", "n"],
+    ["privatization", "özelleştirme", "n"],
+    ["privilege", "ayrıcalık", "n"],
+    ["probe", "soruşturma, sonda", "n"],
+    ["problematic", "sorunlu", "adj"],
+    ["proceedings", "işlemler, tutanaklar", "n"],
+    ["proceeds", "gelir, hasılat", "n"],
+    ["processing", "işleme", "n"],
+    ["processor", "işlemci", "n"],
+    ["proclaim", "ilan etmek, duyurmak", "v"],
+    ["productive", "üretken, verimli", "adj"],
+    ["productivity", "üretkenlik, verimlilik", "n"],
+    ["profitable", "kârlı", "adj"],
+    ["profound", "derin, köklü", "adj"],
+    ["projection", "yansıtma, tahmin", "n"],
+    ["prominent", "öne çıkan, önemli", "adj"],
+    ["pronounced", "belirgin, telaffuz edilmiş", "adj"],
+    ["propaganda", "propaganda", "n"],
+    ["proposition", "öneri, önerme", "n"],
+    ["prosecute", "kovuşturmak, dava açmak", "v"],
+    ["prosecution", "kovuşturma, savcılık", "n"],
+    ["prosecutor", "savcı", "n"],
+    ["prospective", "müstakbel, olası", "adj"],
+    ["prosperity", "refah, zenginlik", "n"],
+    ["protective", "koruyucu", "adj"],
+    ["protocol", "protokol", "n"],
+    ["province", "il, bölge", "n"],
+    ["provincial", "taşrasal, ile ait", "adj"],
+    ["provision", "hüküm, tedarik", "n"],
+    ["provoke", "kışkırtmak, tahrik etmek", "v"],
+    ["psychiatric", "psikiyatrik", "adj"],
+    ["pulse", "nabız, atım", "n"],
+    ["pump", "pompalamak", "v"],
+    ["punch", "yumruk", "n"],
+    ["query", "sorgu, soru", "n"],
+    ["quest", "arayış, macera", "n"],
+    ["quota", "kota", "n"],
+    ["radar", "radar", "n"],
+    ["radical", "köklü, radikal", "adj"],
+    ["rage", "öfke, hiddet", "n"],
+    ["raid", "baskın", "n"],
+    ["rally", "miting, toplanmak", "n"],
+    ["ranking", "sıralama", "n"],
+    ["rape", "tecavüz", "n"],
+    ["ratio", "oran", "n"],
+    ["rational", "rasyonel, mantıklı", "adj"],
+    ["ray", "ışın", "n"],
+    ["readily", "kolayca, hemen", "adv"],
+    ["realization", "farkına varma, gerçekleştirme", "n"],
+    ["realm", "alan, krallık", "n"],
+    ["rear", "arka, arkadaki", "adj"],
+    ["reasoning", "muhakeme, akıl yürütme", "n"],
+    ["reassure", "rahatlatmak, güvence vermek", "v"],
+    ["rebel", "asi", "n"],
+    ["rebellion", "isyan, başkaldırı", "n"],
+    ["recipient", "alıcı", "n"],
+    ["reconstruction", "yeniden inşa", "n"],
+    ["recount", "anlatmak, nakletmek", "v"],
+    ["referendum", "referandum", "n"],
+    ["reflection", "yansıma, düşünme", "n"],
+    ["reform", "reform, ıslahat", "n"],
+    ["refuge", "sığınak", "n"],
+    ["refusal", "ret, reddetme", "n"],
+    ["regain", "tekrar kazanmak", "v"],
+    ["regardless", "ne olursa olsun", "adv"],
+    ["regime", "rejim", "n"],
+    ["regulator", "düzenleyici, regülatör", "n"],
+    ["regulatory", "düzenleyici", "adj"],
+    ["rehabilitation", "rehabilitasyon", "n"],
+    ["reign", "saltanat, hüküm sürme", "n"],
+    ["rejection", "ret, kabul etmeme", "n"],
+    ["relevance", "ilgililik, alaka", "n"],
+    ["reliability", "güvenilirlik", "n"],
+    ["reluctant", "isteksiz, gönülsüz", "adj"],
+    ["remainder", "kalan, bakiye", "n"],
+    ["remains", "kalıntılar", "n"],
+    ["remedy", "çare, ilaç", "n"],
+    ["reminder", "hatırlatma", "n"],
+    ["removal", "kaldırma, taşıma", "n"],
+    ["render", "kılmak, sunmak", "v"],
+    ["renew", "yenilemek", "v"],
+    ["renowned", "ünlü, namlı", "adj"],
+    ["rental", "kiralama", "n"],
+    ["replacement", "yerine geçme, yedek", "n"],
+    ["reportedly", "söylendiğine göre", "adv"],
+    ["representation", "temsil", "n"],
+    ["reproduce", "üretmek, çoğaltmak", "v"],
+    ["reproduction", "üreme, çoğaltma", "n"],
+    ["republic", "cumhuriyet", "n"],
+    ["resemble", "benzemek", "v"],
+    ["reside", "ikamet etmek", "v"],
+    ["residence", "ikametgah", "n"],
+    ["residential", "konut ile ilgili", "adj"],
+    ["residue", "kalıntı, tortu", "n"],
+    ["resignation", "istifa", "n"],
+    ["resistance", "direnç, direniş", "n"],
+    ["respective", "ilgili, kendine ait", "adj"],
+    ["respectively", "sırasıyla", "adv"],
+    ["restoration", "restorasyon, eski haline getirme", "n"],
+    ["restraint", "kısıtlama, frenleme", "n"],
+    ["resume", "yeniden başlamak", "v"],
+    ["retreat", "geri çekilmek, geri çekiliş", "n"],
+    ["retrieve", "geri almak, alıp getirmek", "v"],
+    ["revelation", "açığa çıkma, vahiy", "n"],
+    ["revenge", "intikam", "n"],
+    ["reverse", "tersine çevirmek, ters", "v"],
+    ["revival", "canlanma, yeniden doğuş", "n"],
+    ["revive", "canlandırmak", "v"],
+    ["revolutionary", "devrimci", "adj"],
+    ["rhetoric", "retorik, hitabet", "n"],
+    ["rifle", "tüfek", "n"],
+    ["riot", "isyan, ayaklanma", "n"],
+    ["rip", "yırtmak", "v"],
+    ["ritual", "ritüel, ayin", "n"],
+    ["robust", "sağlam, güçlü", "adj"],
+    ["rock", "sallamak", "v"],
+    ["rod", "çubuk", "n"],
+    ["rotate", "döndürmek, dönmek", "v"],
+    ["rotation", "dönüş, rotasyon", "n"],
+    ["ruling", "karar, hükmeden", "n"],
+    ["rumour", "söylenti", "n"],
+    ["sack", "kovmak (işten)", "v"],
+    ["sacred", "kutsal", "adj"],
+    ["sacrifice", "kurban, fedakarlık", "n"],
+    ["saint", "aziz, evliya", "n"],
+    ["sake", "hatır, uğur", "n"],
+    ["sanction", "yaptırım", "n"],
+    ["say", "söz hakkı", "n"],
+    ["scattered", "dağınık, serpilmiş", "adj"],
+    ["sceptical", "şüpheci", "adj"],
+    ["scope", "kapsam, alan", "n"],
+    ["screw", "vidalamak, vida", "v"],
+    ["scrutiny", "titiz inceleme", "n"],
+    ["seal", "mühürlemek", "v"],
+    ["secular", "laik, dünyevi", "adj"],
+    ["seemingly", "görünüşe göre", "adv"],
+    ["segment", "bölüm, kesim", "n"],
+    ["seize", "ele geçirmek, yakalamak", "v"],
+    ["seldom", "nadiren", "adv"],
+    ["selective", "seçici", "adj"],
+    ["senator", "senatör", "n"],
+    ["sensation", "duyum, sansasyon", "n"],
+    ["sensitivity", "hassasiyet, duyarlılık", "n"],
+    ["sentiment", "duygu, his", "n"],
+    ["separation", "ayrılık, ayırma", "n"],
+    ["serial", "seri", "adj"],
+    ["settlement", "yerleşim, anlaşma", "n"],
+    ["set-up", "kurulum, düzen", "n"],
+    ["sexuality", "cinsellik", "n"],
+    ["shareholder", "hissedar", "n"],
+    ["shatter", "paramparça etmek", "v"],
+    ["shed", "dökmek (yaprak, gözyaşı)", "v"],
+    ["sheer", "tam, saf", "adj"],
+    ["shipping", "nakliye, gönderim", "n"],
+    ["shoot", "filiz, çekim", "n"],
+    ["shrink", "küçülmek, çekmek", "v"],
+    ["shrug", "omuz silkmek", "v"],
+    ["sigh", "iç çekmek", "v"],
+    ["simulate", "taklit etmek, simüle etmek", "v"],
+    ["simulation", "simülasyon", "n"],
+    ["simultaneously", "eş zamanlı olarak", "adv"],
+    ["sin", "günah", "n"],
+    ["situated", "konumlanmış, bulunan", "adj"],
+    ["sketch", "eskiz, taslak", "n"],
+    ["skip", "atlamak", "v"],
+    ["slam", "çarpmak, çarparak kapatmak", "v"],
+    ["slap", "tokat atmak", "v"],
+    ["slash", "azaltmak (sert), kesmek", "v"],
+    ["slavery", "kölelik", "n"],
+    ["slot", "yuva, zaman dilimi", "n"],
+    ["smash", "kırmak, parçalamak", "v"],
+    ["snap", "kırmak (çıt sesi), şak diye", "v"],
+    ["soak", "ıslatmak, emmek", "v"],
+    ["soar", "yükselmek, fırlamak", "v"],
+    ["socialist", "sosyalist", "adj"],
+    ["sole", "tek, biricik", "adj"],
+    ["solely", "sadece, yalnızca", "adv"],
+    ["solicitor", "avukat (İngiltere)", "n"],
+    ["solidarity", "dayanışma", "n"],
+    ["solo", "solo, tek başına", "adj"],
+    ["sound", "sağlam, güvenilir", "adj"],
+    ["sovereignty", "egemenlik", "n"],
+    ["spam", "spam, gereksiz posta", "n"],
+    ["span", "kapsamak, sürmek", "v"],
+    ["spare", "esirgemek, ayırmak", "v"],
+    ["spark", "kıvılcım çıkarmak, başlatmak", "v"],
+    ["specialized", "uzmanlaşmış", "adj"],
+    ["specification", "şartname, özellik", "n"],
+    ["specimen", "örnek, numune", "n"],
+    ["spectacle", "manzara, gösteri", "n"],
+    ["spectrum", "spektrum, yelpaze", "n"],
+    ["spell", "büyü, dönem", "n"],
+    ["sphere", "küre, alan", "n"],
+    ["spin", "döndürmek, hızlı dönüş", "v"],
+    ["spine", "omurga", "n"],
+    ["spotlight", "spot ışığı, ilgi odağı", "n"],
+    ["spouse", "eş", "n"],
+    ["spy", "casus", "n"],
+    ["squad", "ekip, takım", "n"],
+    ["squeeze", "sıkmak", "v"],
+    ["stab", "bıçaklamak", "v"],
+    ["stability", "istikrar, denge", "n"],
+    ["stabilize", "stabilize etmek", "v"],
+    ["stake", "pay, hisse, kazık", "n"],
+    ["standing", "ayakta, kalıcı", "adj"],
+    ["stark", "çıplak, sade", "adj"],
+    ["statistical", "istatistiksel", "adj"],
+    ["steer", "yönlendirmek, sürmek", "v"],
+    ["stem", "sap, kök", "n"],
+    ["stereotype", "klişe, basmakalıp düşünce", "n"],
+    ["stimulus", "uyarıcı, dürtü", "n"],
+    ["stir", "karıştırmak, harekete geçirmek", "v"],
+    ["storage", "depolama, depo", "n"],
+    ["straightforward", "açık, dolaysız", "adj"],
+    ["strain", "gerginlik, ırk", "n"],
+    ["strand", "iplik, kıyıya vurmak", "n"],
+    ["strategic", "stratejik", "adj"],
+    ["striking", "çarpıcı, dikkat çekici", "adj"],
+    ["strip", "şerit, parça", "n"],
+    ["strip", "soymak, çıkarmak", "v"],
+    ["strive", "çabalamak, gayret etmek", "v"],
+    ["structural", "yapısal", "adj"],
+    ["stumble", "tökezlemek", "v"],
+    ["stun", "şaşırtmak, sersemletmek", "v"],
+    ["submission", "teslim, başvuru", "n"],
+    ["subscriber", "abone", "n"],
+    ["subscription", "abonelik", "n"],
+    ["subsidy", "sübvansiyon, devlet desteği", "n"],
+    ["substantial", "kayda değer, esaslı", "adj"],
+    ["substantially", "önemli ölçüde", "adv"],
+    ["substitute", "yedek, ikame", "n"],
+    ["substitution", "ikame, değiştirme", "n"],
+    ["subtle", "ince, hafif", "adj"],
+    ["suburban", "banliyöye ait", "adj"],
+    ["succession", "ardıllık, peş peşe", "n"],
+    ["successive", "art arda gelen", "adj"],
+    ["successor", "halef, ardıl", "n"],
+    ["suck", "emmek", "v"],
+    ["sue", "dava açmak", "v"],
+    ["suicide", "intihar", "n"],
+    ["suite", "süit, takım", "n"],
+    ["summit", "zirve", "n"],
+    ["superb", "muhteşem, fevkalade", "adj"],
+    ["superior", "üstün", "adj"],
+    ["supervise", "denetlemek, gözetmek", "v"],
+    ["supervision", "denetim, gözetim", "n"],
+    ["supervisor", "denetçi, amir", "n"],
+    ["supplement", "ek, takviye", "n"],
+    ["supportive", "destekleyici", "adj"],
+    ["supposedly", "sözde, güya", "adv"],
+    ["suppress", "bastırmak, susturmak", "v"],
+    ["supreme", "yüce, en üst", "adj"],
+    ["surge", "ani yükseliş, dalga", "n"],
+    ["surgical", "cerrahi", "adj"],
+    ["surplus", "fazla, artık", "n"],
+    ["surrender", "teslim olmak", "v"],
+    ["surveillance", "gözetim, izleme", "n"],
+    ["suspension", "askıya alma, süspansiyon", "n"],
+    ["suspicion", "şüphe", "n"],
+    ["suspicious", "şüpheli", "adj"],
+    ["sustain", "sürdürmek, taşımak", "v"],
+    ["swing", "sallamak, sallanma", "v"],
+    ["sword", "kılıç", "n"],
+    ["symbolic", "sembolik", "adj"],
+    ["syndrome", "sendrom", "n"],
+    ["synthesis", "sentez", "n"],
+    ["systematic", "sistematik", "adj"],
+    ["tackle", "müdahale (sporda)", "n"],
+    ["tactic", "taktik", "n"],
+    ["tactical", "taktiksel", "adj"],
+    ["taxpayer", "vergi mükellefi", "n"],
+    ["tempt", "ayartmak, kışkırtmak", "v"],
+    ["tenant", "kiracı", "n"],
+    ["tender", "yumuşak, hassas", "adj"],
+    ["tenure", "görev süresi, mülkiyet", "n"],
+    ["terminal", "ölümcül, son", "adj"],
+    ["terminate", "sonlandırmak", "v"],
+    ["terrain", "arazi, zemin", "n"],
+    ["terrific", "harika, müthiş", "adj"],
+    ["testify", "tanıklık etmek", "v"],
+    ["testimony", "ifade, tanıklık", "n"],
+    ["texture", "doku, yapı", "n"],
+    ["thankfully", "neyse ki, şükür ki", "adv"],
+    ["theatrical", "tiyatral, sahneye ait", "adj"],
+    ["theology", "teoloji, ilahiyat", "n"],
+    ["theoretical", "teorik, kuramsal", "adj"],
+    ["thereafter", "ondan sonra", "adv"],
+    ["thereby", "böylece, bu sayede", "adv"],
+    ["thoughtful", "düşünceli", "adj"],
+    ["thought-provoking", "düşündürücü", "adj"],
+    ["thread", "iplik, konu", "n"],
+    ["threshold", "eşik", "n"],
+    ["thrilled", "heyecanlanmış, çok mutlu", "adj"],
+    ["thrive", "gelişmek, büyümek", "v"],
+    ["tide", "gelgit, akın", "n"],
+    ["tighten", "sıkmak, sıkılaştırmak", "v"],
+    ["timber", "kereste", "n"],
+    ["timely", "zamanında, tam vaktinde", "adj"],
+    ["tobacco", "tütün", "n"],
+    ["tolerance", "tolerans, hoşgörü", "n"],
+    ["tolerate", "tolere etmek, katlanmak", "v"],
+    ["toll", "ücret (yol), bilanço (kayıp)", "n"],
+    ["top", "geçmek, üstün gelmek", "v"],
+    ["torture", "işkence", "n"],
+    ["toss", "atmak, fırlatmak", "v"],
+    ["total", "toplamda olmak, toplamak", "v"],
+    ["toxic", "toksik, zehirli", "adj"],
+    ["trace", "iz, eser", "n"],
+    ["trademark", "ticari marka", "n"],
+    ["trail", "iz, patika", "n"],
+    ["trailer", "fragman, römork", "n"],
+    ["transaction", "işlem, alışveriş", "n"],
+    ["transcript", "transkript, dökümün metni", "n"],
+    ["transformation", "dönüşüm", "n"],
+    ["transit", "transit, geçiş", "n"],
+    ["transmission", "iletim, aktarım", "n"],
+    ["transparency", "şeffaflık", "n"],
+    ["transparent", "şeffaf", "adj"],
+    ["trauma", "travma", "n"],
+    ["treaty", "antlaşma", "n"],
+    ["tremendous", "muazzam, çok büyük", "adj"],
+    ["tribal", "kabilesel", "adj"],
+    ["tribunal", "mahkeme, kurul", "n"],
+    ["tribute", "saygı duruşu, vergi", "n"],
+    ["trigger", "tetik", "n"],
+    ["trio", "üçlü", "n"],
+    ["triumph", "zafer", "n"],
+    ["trophy", "kupa, ödül", "n"],
+    ["troubled", "sorunlu, sıkıntılı", "adj"],
+    ["trustee", "mütevelli, yedi emin", "n"],
+    ["tuition", "öğrenim, ders ücreti", "n"],
+    ["turnout", "katılım", "n"],
+    ["turnover", "ciro, devir", "n"],
+    ["twist", "bükmek, çevirmek", "v"],
+    ["undergraduate", "lisans öğrencisi", "n"],
+    ["underlying", "altında yatan, temel", "adj"],
+    ["undermine", "zayıflatmak, baltalamak", "v"],
+    ["undoubtedly", "şüphesiz", "adv"],
+    ["unify", "birleştirmek", "v"],
+    ["unprecedented", "eşi görülmemiş", "adj"],
+    ["unveil", "açıklamak, ortaya çıkarmak", "v"],
+    ["upcoming", "yaklaşan, gelecek", "adj"],
+    ["upgrade", "yükseltmek, iyileştirmek", "v"],
+    ["uphold", "desteklemek, onaylamak", "v"],
+    ["utility", "fayda, kamu hizmeti", "n"],
+    ["utilize", "kullanmak, yararlanmak", "v"],
+    ["utterly", "tamamen, son derece", "adv"],
+    ["vacuum", "vakum, boşluk", "n"],
+    ["vague", "belirsiz, müphem", "adj"],
+    ["validity", "geçerlilik", "n"],
+    ["vanish", "kaybolmak", "v"],
+    ["variable", "değişken", "n"],
+    ["varied", "çeşitli, farklı", "adj"],
+    ["vein", "damar", "n"],
+    ["venture", "girişim, macera", "n"],
+    ["verbal", "sözlü, sözel", "adj"],
+    ["verdict", "karar, hüküm", "n"],
+    ["verify", "doğrulamak", "v"],
+    ["verse", "şiir, dize", "n"],
+    ["versus", "karşı, -e karşı", "prep"],
+    ["vessel", "gemi, damar", "n"],
+    ["veteran", "gazi, kıdemli", "n"],
+    ["viable", "uygulanabilir, yaşayabilir", "adj"],
+    ["vibrant", "canlı, parlak", "adj"],
+    ["vice", "kötü alışkanlık, kusur", "n"],
+    ["vicious", "kötü, vahşi", "adj"],
+    ["villager", "köylü", "n"],
+    ["violate", "ihlal etmek", "v"],
+    ["violation", "ihlal", "n"],
+    ["virtue", "erdem", "n"],
+    ["vocal", "vokal, sesli", "adj"],
+    ["vow", "yemin etmek", "v"],
+    ["vulnerability", "savunmasızlık, kırılganlık", "n"],
+    ["vulnerable", "savunmasız, kırılgan", "adj"],
+    ["ward", "koğuş, bölge", "n"],
+    ["warehouse", "depo", "n"],
+    ["warfare", "savaş", "n"],
+    ["warrant", "garanti etmek, gerektirmek", "v"],
+    ["warrior", "savaşçı", "n"],
+    ["weaken", "zayıflatmak", "v"],
+    ["weave", "dokumak", "v"],
+    ["weed", "yabani ot", "n"],
+    ["well", "kuyu", "n"],
+    ["well-being", "esenlik, refah", "n"],
+    ["whatsoever", "her ne, hiçbir biçimde", "adv"],
+    ["whereby", "ki bununla, bu sayede", "adv"],
+    ["whilst", "iken, -dığı sırada", "conj"],
+    ["whip", "kırbaçlamak, çırpmak", "v"],
+    ["wholly", "tamamen, bütünüyle", "adv"],
+    ["widen", "genişletmek", "v"],
+    ["widow", "dul kadın", "n"],
+    ["width", "genişlik", "n"],
+    ["willingness", "isteklilik", "n"],
+    ["wipe", "silmek", "v"],
+    ["wit", "zekâ, espri", "n"],
+    ["withdrawal", "geri çekilme, çekme", "n"],
+    ["workout", "egzersiz, antrenman", "n"],
+    ["worship", "ibadet etmek, tapmak", "n"],
+    ["worthwhile", "değer, faydalı", "adj"],
+    ["worthy", "layık, değer", "adj"],
+    ["yell", "bağırmak", "v"],
+    ["yield", "verim, vermek", "n"],
+    ["youngster", "genç, çocuk", "n"]
+  ]
+};
+
+</script>
+<script>
+// ============================================
+// STATE & STORAGE
+// ============================================
+
+const state = {
+  mode: 'flashcard',
+  level: 'B2',
+  direction: 'mixed', // 'en-tr', 'tr-en', 'mixed'
+  flashcardIndex: 0,
+  flashcardFlipped: false,
+  matchingState: null,
+  progress: {}, // { "word": { score: 0-100, attempts, correct, lastSeen } }
+  stats: {
+    totalAnswered: 0,
+    totalCorrect: 0,
+    streak: 0,
+    lastActiveDate: null,
+    dailyCount: {} // { "2026-05-06": 12 }
+  }
+};
+
+// Storage layer — localStorage primary, window.storage fallback
+const STORAGE_KEY = 'wordmaster_v1_state';
+const storage = {
+  async get(key) {
+    // 1. Try window.storage (Claude artifacts)
+    try {
+      if (window.storage && window.storage.get) {
+        const r = await window.storage.get(key);
+        if (r && r.value != null) return r.value;
+      }
+    } catch (e) {}
+    // 2. Fallback: localStorage (local file / Safari / Fluid)
+    try {
+      const v = localStorage.getItem(key);
+      if (v != null) return v;
+    } catch (e) {}
+    return null;
+  },
+  async set(key, value) {
+    // 1. Try window.storage
+    try {
+      if (window.storage && window.storage.set) {
+        await window.storage.set(key, value);
+      }
+    } catch (e) {}
+    // 2. Always also write to localStorage
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) { console.error('localStorage error:', e); }
+  }
+};
+
+async function loadState() {
+  const saved = await storage.get(STORAGE_KEY);
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      Object.assign(state.progress, data.progress || {});
+      Object.assign(state.stats, data.stats || {});
+      if (data.level) state.level = data.level;
+      if (data.direction) state.direction = data.direction;
+    } catch (e) { console.error(e); }
+  }
+  updateStreak();
+}
+
+async function saveState() {
+  const today = new Date().toISOString().slice(0, 10);
+  state.stats.lastActiveDate = today;
+  await storage.set(STORAGE_KEY, JSON.stringify({
+    progress: state.progress,
+    stats: state.stats,
+    level: state.level,
+    direction: state.direction
+  }));
+}
+
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  if (state.stats.lastActiveDate === today) {
+    // Same day, no change
+  } else if (state.stats.lastActiveDate === yesterday) {
+    state.stats.streak = (state.stats.streak || 0) + 1;
+  } else if (state.stats.lastActiveDate) {
+    state.stats.streak = 1;
+  }
+}
+
+// ============================================
+// WORD UTILS
+// ============================================
+
+function getActiveWords() {
+  if (state.level === 'ALL') return [...WORDS.B2, ...WORDS.C1];
+  return WORDS[state.level];
+}
+
+function getWordKey(word) { return word[0]; }
+
+function getWordProgress(word) {
+  const key = getWordKey(word);
+  if (!state.progress[key]) {
+    state.progress[key] = {
+      score: 50, // start neutral
+      attempts: 0,
+      correct: 0,
+      lastSeen: 0
+    };
+  }
+  return state.progress[key];
+}
+
+function updateWordScore(word, delta) {
+  const p = getWordProgress(word);
+  p.attempts++;
+  if (delta > 0) p.correct++;
+  p.score = Math.max(0, Math.min(100, p.score + delta));
+  p.lastSeen = Date.now();
+
+  state.stats.totalAnswered++;
+  if (delta > 0) state.stats.totalCorrect++;
+
+  const today = new Date().toISOString().slice(0, 10);
+  state.stats.dailyCount[today] = (state.stats.dailyCount[today] || 0) + 1;
+}
+
+// Spaced repetition: prioritize low-score words and unseen words
+function getNextWord() {
+  const words = getActiveWords();
+  const now = Date.now();
+  const scored = words.map(w => {
+    const p = getWordProgress(w);
+    // Lower score = higher priority. Also prioritize unseen.
+    let weight = (100 - p.score) + 20;
+    if (p.attempts === 0) weight += 50; // boost new words
+    // Avoid showing same word too soon
+    const minutesSince = (now - p.lastSeen) / 60000;
+    if (minutesSince < 2) weight *= 0.1;
+    return { word: w, weight };
+  });
+
+  // Weighted random selection
+  const total = scored.reduce((s, x) => s + x.weight, 0);
+  let r = Math.random() * total;
+  for (const item of scored) {
+    r -= item.weight;
+    if (r <= 0) return item.word;
+  }
+  return scored[0].word;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================
+// UI HELPERS
+// ============================================
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function updateInfoPills() {
+  const words = getActiveWords();
+  document.getElementById('word-count').textContent = words.length;
+  const learned = Object.values(state.progress).filter(p => p.score >= 80).length;
+  document.getElementById('learned-count').textContent = learned;
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('today-count').textContent = state.stats.dailyCount[today] || 0;
+  document.getElementById('streak-count').textContent = (state.stats.streak || 0) + ' günlük seri';
+}
+
+// ============================================
+// FLASHCARD MODE
+// ============================================
+
+function renderFlashcard() {
+  const c = document.getElementById('content');
+  const word = getNextWord();
+  state.currentWord = word;
+  state.flashcardFlipped = false;
+
+  // Determine direction
+  let dir = state.direction;
+  if (dir === 'mixed') dir = Math.random() < 0.5 ? 'en-tr' : 'tr-en';
+  state.currentDirection = dir;
+
+  const [en, tr, type] = word;
+  const front = dir === 'en-tr' ? en : tr;
+  const back = dir === 'en-tr' ? tr : en;
+  const frontLabel = dir === 'en-tr' ? 'İngilizce → Türkçe' : 'Türkçe → İngilizce';
+  const fontClass = dir === 'en-tr' ? '' : '';
+
+  const today = new Date().toISOString().slice(0, 10);
+  const todayCount = state.stats.dailyCount[today] || 0;
+  const acc = state.stats.totalAnswered ? Math.round(100 * state.stats.totalCorrect / state.stats.totalAnswered) : 0;
+
+  c.innerHTML = `
+    <div class="flashcard-area">
+      <div class="progress-info">
+        <span>Bugün: <strong>${todayCount}</strong></span>
+        <span>Doğruluk: <strong>${acc}%</strong></span>
+        <div class="direction-toggle" id="dir-toggle">
+          <button data-dir="mixed" class="${state.direction === 'mixed' ? 'active' : ''}">KARIŞIK</button>
+          <button data-dir="en-tr" class="${state.direction === 'en-tr' ? 'active' : ''}">EN→TR</button>
+          <button data-dir="tr-en" class="${state.direction === 'tr-en' ? 'active' : ''}">TR→EN</button>
+        </div>
+      </div>
+
+      <div class="flashcard ${state.flashcardFlipped ? 'flipped' : ''}" id="flashcard">
+        <div class="flashcard-inner">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-direction">${frontLabel}</div>
+            <div class="card-word" style="${dir === 'tr-en' ? '' : 'font-family: \'JetBrains Mono\', monospace;'}">${front}</div>
+            ${dir === 'en-tr' ? `<div class="card-type">${type}</div>` : ''}
+            <div class="card-tap-hint">Cevabı görmek için tıkla</div>
+          </div>
+          <div class="flashcard-face flashcard-back" id="flashcard-back-face">
+            <div class="card-direction">CEVAP</div>
+            <div class="card-word" style="${dir === 'en-tr' ? '' : 'font-family: \'JetBrains Mono\', monospace;'}">${back}</div>
+            <div class="card-type">${type}</div>
+            <div id="ai-inline-panel" style="width:100%;margin-top:16px;display:none;">
+              <div style="width:100%;height:1px;background:rgba(255,255,254,0.08);margin-bottom:12px;"></div>
+              <div id="ai-inline-loading" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;">
+                <div style="width:100px;height:3px;background:rgba(0,200,255,0.1);border-radius:999px;overflow:hidden;">
+                  <div style="height:100%;width:40%;background:linear-gradient(90deg,#00c8ff,#48cae4);border-radius:999px;animation:loadSlide 1.2s ease-in-out infinite;"></div>
+                </div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(167,169,190,0.7);letter-spacing:0.08em;">görsel üretiliyor...</span>
+              </div>
+              <div id="ai-inline-svg" style="width:100%;display:none;"></div>
+              <div id="ai-inline-sentence" style="display:none;font-size:12px;line-height:1.6;color:rgba(167,169,190,0.9);margin-top:10px;text-align:center;font-family:'Fraunces',serif;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard-controls" id="fc-controls">
+        ${state.flashcardFlipped ? `
+          <button class="btn btn-hard" data-rate="hard">😩 Bilemedim</button>
+          <button class="btn btn-medium" data-rate="medium">🤔 Zor Bildim</button>
+          <button class="btn btn-easy" data-rate="easy">😎 Kolay</button>
+        ` : `
+          <button class="btn btn-secondary" id="flip-btn">Çevir</button>
+          <button class="btn btn-secondary" id="skip-btn">Atla →</button>
+        `}
+      </div>
+
+      <div id="ai-panel-container" style="display:none;"></div>
+    </div>
+  `;
+
+  // Bind events
+  const fc = document.getElementById('flashcard');
+  fc.addEventListener('click', flipCard);
+
+  document.querySelectorAll('#dir-toggle button').forEach(b => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.direction = b.dataset.dir;
+      saveState();
+      renderFlashcard();
+    });
+  });
+
+  if (!state.flashcardFlipped) {
+    document.getElementById('flip-btn')?.addEventListener('click', flipCard);
+    document.getElementById('skip-btn')?.addEventListener('click', () => renderFlashcard());
+  } else {
+    document.querySelectorAll('[data-rate]').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rate = b.dataset.rate;
+        const delta = rate === 'easy' ? 20 : rate === 'medium' ? 5 : -15;
+        updateWordScore(state.currentWord, delta);
+        saveState();
+        updateInfoPills();
+        if (rate === 'easy') showToast('Harika! 🎉', 'success');
+        else if (rate === 'hard') showToast('Bu kelime daha sık çıkacak', 'error');
+        renderFlashcard();
+      });
+    });
+  }
+}
+
+function flipCard() {
+  if (state.flashcardFlipped) return;
+  state.flashcardFlipped = true;
+  const fc = document.getElementById('flashcard');
+  fc.classList.add('flipped');
+  // Re-render controls
+  setTimeout(() => {
+    const ctr = document.getElementById('fc-controls');
+    ctr.innerHTML = `
+      <button class="btn btn-hard" data-rate="hard">😩 Bilemedim</button>
+      <button class="btn btn-medium" data-rate="medium">🤔 Zor Bildim</button>
+      <button class="btn btn-easy" data-rate="easy">😎 Kolay</button>
+    `;
+    document.querySelectorAll('[data-rate]').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rate = b.dataset.rate;
+        const delta = rate === 'easy' ? 20 : rate === 'medium' ? 5 : -15;
+        updateWordScore(state.currentWord, delta);
+        saveState();
+        updateInfoPills();
+        if (rate === 'easy') showToast('Harika! 🎉', 'success');
+        else if (rate === 'hard') showToast('Bu kelime daha sık çıkacak', 'error');
+        renderFlashcard();
+      });
+    });
+
+    // Trigger AI visual panel
+    const word = state.currentWord;
+    if (word) loadAIPanel(word[0], word[1], word[2]);
+  }, 300);
+}
+
+// ============================================
+// AI VISUAL PANEL
+// ============================================
+
+async function loadAIPanel(en, tr, type) {
+  // Show the inline panel inside the back face
+  const panel = document.getElementById('ai-inline-panel');
+  if (!panel) return;
+  panel.style.display = 'block';
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are a visual vocabulary teacher. For the English word "${en}" (${type}, Turkish: ${tr}), create:
+
+1. A simple SVG illustration (viewBox="0 0 280 160") that visually represents the word meaning as a memorable icon/scene. Dark background rect #1a1825 filling the whole viewBox. Use colors #ff8906, #e53170, #7f5af0, #2cb67d, #fffffe. Keep it simple and iconic. No text in SVG.
+
+2. One short natural example sentence using "${en}" in context (max 12 words).
+
+Respond ONLY with valid JSON, no markdown:
+{"svg": "<svg viewBox=\\"0 0 280 160\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>", "sentence": "Short example sentence."}`
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || '';
+    let parsed;
+    try {
+      parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    } catch {
+      const m = text.match(/\{[\s\S]*\}/);
+      parsed = m ? JSON.parse(m[0]) : null;
+    }
+
+    const loading = document.getElementById('ai-inline-loading');
+    const svgEl = document.getElementById('ai-inline-svg');
+    const sentEl = document.getElementById('ai-inline-sentence');
+
+    if (!parsed || !loading) return;
+
+    if (loading) loading.style.display = 'none';
+
+    if (svgEl && parsed.svg) {
+      svgEl.innerHTML = parsed.svg;
+      const s = svgEl.querySelector('svg');
+      if (s) {
+        s.style.width = '100%';
+        s.style.height = 'auto';
+        s.style.borderRadius = '10px';
+      }
+      svgEl.style.display = 'block';
+    }
+
+    if (sentEl && parsed.sentence) {
+      const highlighted = parsed.sentence.replace(
+        new RegExp(`\\b(${en}|${en.toLowerCase()}|${en.toUpperCase()})\\b`, 'gi'),
+        `<span style="color:#00c8ff;font-style:italic;">$1</span>`
+      );
+      sentEl.innerHTML = highlighted;
+      sentEl.style.display = 'block';
+    }
+
+  } catch (err) {
+    const loading = document.getElementById('ai-inline-loading');
+    if (loading) loading.style.display = 'none';
+  }
+}
+
+// ============================================
+// MATCHING GAME
+// ============================================
+
+function startMatchingGame() {
+  // Pick 8 words (mix of new + needs-practice)
+  const words = getActiveWords();
+  const sorted = [...words].sort((a, b) => {
+    const pa = getWordProgress(a);
+    const pb = getWordProgress(b);
+    // Lower score first, then less seen
+    return (pa.score - pb.score) || (pa.lastSeen - pb.lastSeen);
+  });
+
+  // Take from bottom 30% prioritized + some random
+  const pool = sorted.slice(0, Math.max(30, Math.floor(sorted.length * 0.3)));
+  const selected = shuffle(pool).slice(0, 8);
+
+  // Build cards: each word becomes 2 cards (EN + TR)
+  const cards = [];
+  selected.forEach((w, idx) => {
+    cards.push({ id: 'en-' + idx, pairId: idx, text: w[0], lang: 'en', word: w });
+    cards.push({ id: 'tr-' + idx, pairId: idx, text: w[1], lang: 'tr', word: w });
+  });
+
+  state.matchingState = {
+    cards: shuffle(cards),
+    flipped: [], // currently flipped (max 2)
+    matched: new Set(),
+    moves: 0,
+    startTime: Date.now(),
+    selected
+  };
+
+  renderMatchingGame();
+}
+
+function renderMatchingGame() {
+  const c = document.getElementById('content');
+  const ms = state.matchingState;
+
+  if (!ms) {
+    c.innerHTML = `
+      <div style="text-align: center; padding: 40px 20px;">
+        <h2 style="font-family: 'Fraunces', serif; font-size: 36px; margin-bottom: 16px;">Eşleştirme Oyunu</h2>
+        <p style="color: var(--ink-soft); margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto;">
+          16 kart açılacak. İngilizce kelimeleri Türkçe karşılıklarıyla eşleştir. Zorlandığın kelimeler önceliklendirilir.
+        </p>
+        <button class="btn btn-primary" id="start-match">Oyunu Başlat</button>
+      </div>
+    `;
+    document.getElementById('start-match').addEventListener('click', startMatchingGame);
+    return;
+  }
+
+  if (ms.matched.size === ms.cards.length) {
+    // Victory
+    const elapsed = Math.round((Date.now() - ms.startTime) / 1000);
+    const accuracy = Math.round(100 * (ms.cards.length / 2) / Math.max(ms.moves, 1));
+    c.innerHTML = `
+      <div class="match-victory">
+        <h2>Tebrikler! 🎉</h2>
+        <p>${ms.cards.length / 2} kelime çiftini ${ms.moves} hamlede, ${elapsed} saniyede eşleştirdin.</p>
+        <p>Doğruluk: ${accuracy}%</p>
+        <button class="btn btn-primary" id="play-again">Tekrar Oyna</button>
+      </div>
+    `;
+    document.getElementById('play-again').addEventListener('click', startMatchingGame);
+    state.matchingState = null;
+    return;
+  }
+
+  const pairsLeft = (ms.cards.length / 2) - (ms.matched.size / 2);
+
+  c.innerHTML = `
+    <div class="matching-info">
+      <span>Hamle: <strong>${ms.moves}</strong></span>
+      <span>Kalan çift: <strong>${pairsLeft}</strong></span>
+      <button class="btn btn-secondary" id="restart-match" style="padding: 8px 16px; font-size: 13px;">Yeniden Başlat</button>
+    </div>
+    <div class="matching-board">
+      ${ms.cards.map((card, i) => {
+        const isFlipped = ms.flipped.includes(i);
+        const isMatched = ms.matched.has(i);
+        const cls = isFlipped || isMatched ? 'flipped' : '';
+        const matchedCls = isMatched ? 'matched' : '';
+        return `
+          <div class="match-card ${cls} ${matchedCls}" data-idx="${i}">
+            <div class="match-card-inner">
+              <div class="match-card-face match-card-back">?</div>
+              <div class="match-card-face match-card-front ${card.lang === 'en' ? 'is-en' : ''}">${card.text}</div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.getElementById('restart-match').addEventListener('click', startMatchingGame);
+  document.querySelectorAll('.match-card').forEach(el => {
+    el.addEventListener('click', () => handleMatchClick(parseInt(el.dataset.idx)));
+  });
+}
+
+function handleMatchClick(idx) {
+  const ms = state.matchingState;
+  if (!ms) return;
+  if (ms.matched.has(idx)) return;
+  if (ms.flipped.includes(idx)) return;
+  if (ms.flipped.length >= 2) return;
+
+  ms.flipped.push(idx);
+  renderMatchingGame();
+
+  if (ms.flipped.length === 2) {
+    ms.moves++;
+    const [a, b] = ms.flipped;
+    const cardA = ms.cards[a];
+    const cardB = ms.cards[b];
+
+    if (cardA.pairId === cardB.pairId && cardA.lang !== cardB.lang) {
+      // Match!
+      setTimeout(() => {
+        ms.matched.add(a);
+        ms.matched.add(b);
+        ms.flipped = [];
+        updateWordScore(cardA.word, 12);
+        saveState();
+        updateInfoPills();
+        renderMatchingGame();
+      }, 600);
+    } else {
+      // No match
+      // Show "wrong" briefly
+      const cardEls = document.querySelectorAll('.match-card');
+      cardEls[a]?.classList.add('wrong');
+      cardEls[b]?.classList.add('wrong');
+      setTimeout(() => {
+        ms.flipped = [];
+        // Slight penalty for both words
+        updateWordScore(cardA.word, -3);
+        updateWordScore(cardB.word, -3);
+        saveState();
+        renderMatchingGame();
+      }, 1100);
+    }
+  }
+}
+
+// ============================================
+// STATS PAGE
+// ============================================
+
+function renderStats() {
+  const c = document.getElementById('content');
+  const words = getActiveWords();
+  const totalWords = words.length;
+  let learned = 0, learning = 0, struggling = 0, untouched = 0;
+  const wordsWithProgress = [];
+
+  words.forEach(w => {
+    const p = state.progress[getWordKey(w)];
+    if (!p || p.attempts === 0) {
+      untouched++;
+    } else {
+      wordsWithProgress.push({ word: w, progress: p });
+      if (p.score >= 80) learned++;
+      else if (p.score >= 40) learning++;
+      else struggling++;
+    }
+  });
+
+  const acc = state.stats.totalAnswered ? Math.round(100 * state.stats.totalCorrect / state.stats.totalAnswered) : 0;
+  const learnedPct = Math.round(100 * learned / totalWords);
+
+  // Daily activity (last 7 days)
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    last7.push({ date: key, day: ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][d.getDay()], count: state.stats.dailyCount[key] || 0 });
+  }
+  const maxDay = Math.max(1, ...last7.map(d => d.count));
+
+  // Worst-performing words (need more practice)
+  const struggleList = wordsWithProgress
+    .filter(x => x.progress.attempts >= 2 && x.progress.score < 50)
+    .sort((a, b) => a.progress.score - b.progress.score)
+    .slice(0, 30);
+
+  // Best-known words
+  const masterList = wordsWithProgress
+    .filter(x => x.progress.score >= 80)
+    .sort((a, b) => b.progress.score - a.progress.score)
+    .slice(0, 30);
+
+  c.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card success">
+        <div class="stat-label">Öğrenilen</div>
+        <div class="stat-value">${learned}</div>
+        <div class="stat-detail">${totalWords} kelimenin ${learnedPct}%'i</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Öğreniliyor</div>
+        <div class="stat-value">${learning}</div>
+        <div class="stat-detail">orta seviye</div>
+      </div>
+      <div class="stat-card pink">
+        <div class="stat-label">Zorlanılan</div>
+        <div class="stat-value">${struggling}</div>
+        <div class="stat-detail">tekrar gerekiyor</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Doğruluk</div>
+        <div class="stat-value">${acc}%</div>
+        <div class="stat-detail">${state.stats.totalAnswered} cevap</div>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <h3>Genel İlerleme</h3>
+      <div class="progress-bar">
+        <div class="progress-bar-fill" style="width: ${learnedPct}%"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft);">
+        <span>${learned} / ${totalWords}</span>
+        <span>${untouched} kelime henüz görülmedi</span>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <h3>Son 7 Gün</h3>
+      <div style="display: flex; gap: 10px; align-items: flex-end; height: 140px; padding-top: 20px;">
+        ${last7.map(d => `
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft);">${d.count}</div>
+            <div style="width: 100%; background: linear-gradient(180deg, #00c8ff, #0077b6); border-radius: 6px 6px 0 0; height: ${(d.count / maxDay) * 100}%; min-height: 4px; transition: height 0.5s;"></div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft);">${d.day}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    ${struggleList.length > 0 ? `
+      <div class="stats-section">
+        <h3>🎯 Tekrar Etmen Gereken Kelimeler</h3>
+        <div class="word-list">
+          ${struggleList.map(x => `
+            <div class="word-row">
+              <span class="en">${x.word[0]}</span>
+              <span class="tr">${x.word[1]}</span>
+              <span class="score score-bad">${x.progress.score}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${masterList.length > 0 ? `
+      <div class="stats-section">
+        <h3>⭐ Ustası Olduğun Kelimeler</h3>
+        <div class="word-list">
+          ${masterList.map(x => `
+            <div class="word-row">
+              <span class="en">${x.word[0]}</span>
+              <span class="tr">${x.word[1]}</span>
+              <span class="score score-good">${x.progress.score}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
+    ${wordsWithProgress.length === 0 ? `
+      <div class="empty-state">Henüz kelime çalışmadın. Flashcard veya Eşleştirme moduna geçip başla!</div>
+    ` : ''}
+
+    <div class="danger-zone">
+      <p>⚠️ Tehlikeli bölge: Tüm ilerlemeyi sıfırla</p>
+      <button class="btn btn-danger" id="reset-btn">Tüm İlerlemeyi Sıfırla</button>
+    </div>
+  `;
+
+  document.getElementById('reset-btn').addEventListener('click', async () => {
+    if (confirm('Emin misin? Tüm ilerlemen silinecek (1 ay boyunca topladığın veriler dahil).')) {
+      state.progress = {};
+      state.stats = { totalAnswered: 0, totalCorrect: 0, streak: 0, lastActiveDate: null, dailyCount: {} };
+      await saveState();
+      updateInfoPills();
+      renderStats();
+      showToast('Tüm ilerleme sıfırlandı', 'success');
+    }
+  });
+}
+
+// ============================================
+// MAIN ROUTING
+// ============================================
+
+function render() {
+  if (state.mode === 'flashcard') renderFlashcard();
+  else if (state.mode === 'matching') renderMatchingGame();
+  else if (state.mode === 'stats') renderStats();
+  updateInfoPills();
+}
+
+// ============================================
+// EVENT BINDINGS
+// ============================================
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    state.mode = t.dataset.mode;
+    if (state.mode === 'matching') state.matchingState = null;
+    render();
+  });
+});
+
+document.querySelectorAll('.level-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.level-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.level = b.dataset.level;
+    if (state.mode === 'matching') state.matchingState = null;
+    saveState();
+    render();
+  });
+});
+
+// ============================================
+// INIT
+// ============================================
+
+// PWA: Tarayıcıda mı yoksa uygulama olarak mı açıldı kontrol et
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true
+      || document.referrer.startsWith('android-app://');
+}
+
+// Install rehberini sadece tarayıcıda açılınca göster
+function setupInstallBanner() {
+  const overlay = document.getElementById('install-overlay');
+  if (!overlay) return;
+
+  if (isStandalone()) {
+    // Uygulama olarak açıldı, rehberi tamamen kaldır
+    overlay.remove();
+    return;
+  }
+
+  // Daha önce "Anladım" demiş mi?
+  const dismissed = localStorage.getItem('wm_install_dismissed') === '1';
+  if (!dismissed) {
+    // İlk açılışlarda göster
+    setTimeout(() => overlay.classList.add('show'), 600);
+  }
+
+  // iOS / Android tab geçişi
+  document.querySelectorAll('.install-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.install-tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.install-steps').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.querySelector(`.install-steps[data-steps="${t.dataset.os}"]`).classList.add('active');
+    });
+  });
+
+  // Cihaza göre varsayılan tab seç
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) {
+    document.querySelector('.install-tab[data-os="android"]')?.click();
+  }
+
+  document.getElementById('install-got-it').addEventListener('click', () => {
+    localStorage.setItem('wm_install_dismissed', '1');
+    overlay.classList.remove('show');
+    setTimeout(() => overlay.remove(), 300);
+  });
+
+  document.getElementById('install-skip').addEventListener('click', () => {
+    overlay.classList.remove('show');
+    setTimeout(() => overlay.remove(), 300);
+  });
+}
+
+// Android Chrome'da otomatik install promptunu yakala
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Android'de "Anladım" yerine doğrudan native install çıkarsın
+  const gotItBtn = document.getElementById('install-got-it');
+  if (gotItBtn) {
+    gotItBtn.textContent = 'Hemen Yükle';
+    gotItBtn.onclick = async () => {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          localStorage.setItem('wm_install_dismissed', '1');
+        }
+        document.getElementById('install-overlay')?.remove();
+      } catch (err) {
+        // Fallback: sadece kapat
+        document.getElementById('install-overlay')?.remove();
+      }
+    };
+  }
+});
+
+(async function init() {
+  setupInstallBanner();
+  await loadState();
+  // Set active level button
+  document.querySelectorAll('.level-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.level === state.level);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
